@@ -461,6 +461,7 @@ const TABS = {
     field(b,'Skills heading',t,'stackTitle');
     field(b,'Skills introduction',t,'stackLede',{area:1,rows:3});
     field(b,'Currently learning',t,'stackLearning');
+    field(b,'Hero pipeline stages (one per line)',t,'pipelineStages',lines('pipelineStages'));
     field(b,'Projects heading',t,'workTitle');
     field(b,'Contact heading',t,'contactTitle');
     field(b,'Contact introduction',t,'contactLede',{area:1,rows:5});

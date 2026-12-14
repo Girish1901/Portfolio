@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Girish T &#8211; Data Analyst &#183; SQL, Power BI, Python</title>
-<meta name="description" content="Girish T is an entry-level Data Analyst in Bangalore. SQL, Python, and Power BI projects turning data into business insights.">
-<meta property="og:title" content="Girish T &#8211; Data Analyst">
-<meta property="og:description" content="SQL, Python, and Power BI projects by Girish T, Bangalore.">
+<title>Girish T | Data Engineer · Microsoft Fabric, PySpark, SQL</title>
+<meta name="description" content="Data Engineer building Microsoft Fabric pipelines, PySpark Lakehouse models, and Power BI reporting.">
+<meta property="og:title" content="Girish T | Data Engineer">
+<meta property="og:description" content="Microsoft Fabric, PySpark, SQL, Lakehouse engineering, and Power BI projects by Girish T.">
 <meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3EðŸ“Š%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,36 +19,33 @@
 body{background:var(--jet);color:var(--text);font:400 1.0625rem/1.65 var(--b);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--rose);outline-offset:3px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(1.25rem,4vw,2.5rem)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(1.25rem,4vw,2.5rem)}
 h1,h2,h3{font-family:var(--d);font-weight:800;line-height:1;letter-spacing:-.03em}
 h2{font-size:clamp(2rem,4.5vw,3.4rem);margin-bottom:1rem}
 section{padding:clamp(4.5rem,10vw,8rem) 0}
 .lede{color:var(--mute);max-width:56ch}
 nav{position:sticky;top:0;z-index:5;background:rgba(10,10,10,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:64px}
+nav .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1rem;min-height:68px}
 .logo{font:800 1.25rem var(--d);text-decoration:none;letter-spacing:-.03em}
-nav ul{display:flex;gap:1.6rem;list-style:none;padding:0}
+nav ul{grid-column:2;display:flex;gap:clamp(.8rem,2vw,1.6rem);list-style:none;padding:0}
 nav ul a{text-decoration:none;color:var(--mute);font-size:.95rem}nav ul a:hover{color:var(--text)}
-#pulse{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:.3rem .8rem}
-#pulse i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
-#pulse.ok i{background:#2BE3A0;box-shadow:0 0 0 0 #2BE3A0;animation:pl 2s infinite}
-#pulse.bad i{background:var(--rose)}
 @keyframes pl{70%{box-shadow:0 0 0 8px transparent}}
 
 /* Hero Section */
-.hero{padding:clamp(3.5rem,7vw,6.5rem) 0 4rem}
-.hero .wrap{display:grid;grid-template-columns:0.95fr 1.15fr;gap:3.2rem;align-items:center}
+.hero{padding:clamp(3rem,6vw,5.5rem) 0 clamp(3rem,6vw,5rem);min-height:min(760px,calc(100svh - 68px));display:grid;align-items:center}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:clamp(2rem,5vw,5rem);align-items:center}
+.hero .wrap>div:first-child{min-width:0}
 
 /* Profile Status Pill */
-.profile-pill{display:inline-flex;align-items:center;gap:.75rem;background:var(--panel);border:1px solid var(--line);padding:.35rem 1.15rem .35rem .45rem;border-radius:99px;margin-bottom:1.6rem;font-size:.88rem;color:var(--text);box-shadow:0 6px 24px rgba(0,0,0,.35);transition:border-color .2s}
+.profile-pill{display:inline-flex;align-items:center;gap:.75rem;max-width:100%;background:var(--panel);border:1px solid var(--line);padding:.35rem 1.15rem .35rem .45rem;border-radius:99px;margin-bottom:1.6rem;font-size:.88rem;color:var(--text);box-shadow:0 6px 24px rgba(0,0,0,.35);transition:border-color .2s}
 .profile-pill:hover{border-color:var(--cer)}
 .profile-pill img{width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;border:2px solid var(--cer-t);box-shadow:0 0 12px rgba(61,184,232,.35)}
-.profile-pill .status-text{display:flex;align-items:center;gap:.45rem;font-weight:500;color:var(--mute);font-size:.86rem}
+.profile-pill .status-text{display:flex;align-items:center;gap:.45rem;min-width:0;flex-wrap:wrap;font-weight:500;color:var(--mute);font-size:.86rem}
 .profile-pill .status-text strong{color:var(--text);font-weight:600}
 .profile-pill .live-dot{width:7px;height:7px;border-radius:50%;background:#2BE3A0;box-shadow:0 0 8px #2BE3A0;animation:pl 2s infinite}
 
-h1{font-size:clamp(3rem,8vw,6.8rem)}
-h1 span{display:block;font-size:.75em;color:transparent;-webkit-text-stroke:1.85px var(--cer-t);white-space:normal;line-height:1.15;margin-top:.45rem;letter-spacing:-.02em}
+h1{font-size:clamp(3.4rem,6.4vw,5.8rem)}
+h1 span{display:block;max-width:17ch;font-size:.62em;color:var(--cer-t);-webkit-text-stroke:0;white-space:normal;line-height:1.12;margin-top:.65rem;letter-spacing:-.02em}
 .hero p{margin:1.5rem 0 1.9rem;color:var(--mute);max-width:62ch;line-height:1.7}
 .hero-skills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}
 .hero-skills span{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:.28rem .85rem;font-size:.9rem;color:var(--mute)}
@@ -86,7 +83,7 @@ h1 span{display:block;font-size:.75em;color:transparent;-webkit-text-stroke:1.85
 .resume-link{display:inline-block;color:var(--cer-t);margin-top:.35rem}
 
 /* Hero Visual Card (Bronze / Silver / Gold animation) */
-.viz{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:1.6rem}
+.viz{background:radial-gradient(ellipse at 72% 15%,rgba(0,123,167,.13),transparent 48%),var(--panel);border:1px solid var(--line);border-radius:28px;padding:clamp(1rem,2.5vw,1.8rem);box-shadow:0 24px 80px rgba(0,0,0,.25)}
 #viz{width:100%;height:auto;display:block}
 .stages{display:flex;gap:.6rem;margin-top:1.1rem;font-size:.88rem}
 .stages span{flex:1;padding:.55rem .75rem;border-radius:10px;border:1px solid var(--line);color:var(--mute);text-align:center;transition:.4s}
@@ -143,12 +140,14 @@ dialog button{background:var(--panel);color:var(--text);border:1px solid var(--l
 #ctL{white-space:pre-line}
 .links{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:2rem}
 footer{border-top:1px solid var(--line);padding:1.6rem 0;color:var(--mute);font-size:.9rem}
-footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-#adminToggle{font:inherit;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:99px;padding:.35rem .8rem;cursor:pointer}
-#adminToggle:hover{color:var(--text);border-color:var(--cer-t)}
+footer .wrap{display:flex;align-items:center;justify-content:flex-start;gap:1rem}
+#adminToggle{display:none!important}
 .custom-section-image{display:block;max-width:min(100%,900px);max-height:560px;object-fit:cover;border-radius:16px;border:1px solid var(--line);margin-top:1rem}
 @media(max-width:860px){
   .hero .wrap{grid-template-columns:minmax(0,1fr);gap:2rem}
+  .hero{min-height:0;padding-block:3.5rem}
+  .hero .wrap>div:first-child{max-width:760px}
+  .viz{width:100%;max-width:760px;margin-inline:auto}
   .about-grid{grid-template-columns:1fr;gap:2.2rem}
   .resume-grid{grid-template-columns:1fr;gap:1.2rem}
   .about-photo-wrap{max-width:260px;margin:0 auto}
@@ -157,21 +156,18 @@ footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
   .proj>*,.layer>*{min-width:0}
 }
 @media(min-width:601px) and (max-width:860px){
-  nav .wrap{height:auto;min-height:64px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand status" "links links";gap:.25rem .75rem;padding-block:.4rem}
+  nav .wrap{min-height:64px;grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "links";gap:.25rem .75rem;padding-block:.55rem}
   nav .logo{grid-area:brand}
-  nav #pulse{grid-area:status;justify-self:end}
-  nav ul{grid-area:links;flex-wrap:wrap;gap:.2rem 1rem;padding-bottom:.15rem}
+  nav ul{grid-area:links;justify-self:start;flex-wrap:wrap;gap:.2rem 1rem;padding-bottom:.15rem}
   nav ul a{display:inline-flex;align-items:center;min-height:40px}
-  section[id],header[id]{scroll-margin-top:104px}
+  section[id],header[id]{scroll-margin-top:128px}
 }
 @media(max-width:600px){
   .wrap{padding-inline:1rem}
-  nav .wrap{height:58px;gap:.55rem}
+  nav .wrap{min-height:58px;gap:.3rem .6rem}
   .logo{font-size:1.05rem;white-space:nowrap}
   nav ul{display:flex;gap:.65rem}
   nav ul a{font-size:.8rem}
-  #pulse{gap:0;padding:.35rem;border:0}
-  #pulse span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .hero{padding:3rem 0 2.5rem}
   .hero .wrap{gap:1.7rem}
   .profile-pill{font-size:.78rem;padding:.3rem .85rem .3rem .35rem;gap:.55rem;margin-bottom:1.1rem}
@@ -204,13 +200,12 @@ footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
   .stages{font-size:.65rem}
 }
 @media(max-width:600px){
-  nav .wrap{height:auto;min-height:58px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand status" "links links";gap:.3rem .6rem;padding-block:.45rem}
+  nav .wrap{min-height:58px;grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "links";gap:.2rem .6rem;padding-block:.45rem}
   nav .logo{grid-area:brand;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  nav #pulse{grid-area:status;justify-self:end}
-  nav ul{grid-area:links;display:flex;flex-wrap:wrap;gap:.3rem .9rem;min-width:0;padding:0 0 .2rem}
+  nav ul{grid-area:links;justify-self:start;display:flex;flex-wrap:wrap;gap:.3rem .9rem;min-width:0;padding:0 0 .2rem}
   nav ul li{min-width:0}
   nav ul a{display:inline-flex;align-items:center;min-height:40px;font-size:.82rem;line-height:1.35}
-  section[id],header[id]{scroll-margin-top:104px}
+  section[id],header[id]{scroll-margin-top:140px}
   .resume-grid{gap:1rem}
   .resume-entry{padding:1rem 0}
   .proj{grid-template-columns:minmax(0,1fr)}
@@ -227,7 +222,6 @@ footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 <nav><div class="wrap">
   <a class="logo" href="#top" id="logo"></a>
   <ul id="navLinks"></ul>
-  <div id="pulse" role="status"><i></i><span>Loading portfolio&hellip;</span></div>
 </div></nav>
 
 <header class="hero" id="top"><div class="wrap">
@@ -240,7 +234,7 @@ footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
     <p id="sum"></p>
     <div class="btns">
       <a class="btn p" id="heroProjects" href="#work">Explore My Projects</a>
-      <a class="btn" id="heroResume" href="Girish_T_Resume.pdf" target="_blank" rel="noopener">View Resume</a>
+      <a class="btn" id="heroResume" href="GirishResume.pdf" target="_blank" rel="noopener">View Resume</a>
     </div>
     <div class="hero-skills" id="heroSkills" aria-label="Core skills"></div>
   </div>
@@ -288,7 +282,7 @@ footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 <section class="contact" id="contact"><div class="wrap"><h2 id="ctT"></h2><p class="lede" id="ctL"></p><div class="links" id="links"></div></div></section>
 
 <dialog id="lb" aria-label="Dashboard preview"><div class="bar"><button class="pv">Previous</button><span class="t"></span><button class="nx">Next</button><button class="cl">Close</button></div><img alt=""></dialog>
-<footer><div class="wrap"><span id="sig"></span><button type="button" id="adminToggle" aria-label="Open portfolio editor">Edit portfolio</button></div></footer>
+<footer><div class="wrap"><span id="sig"></span><button type="button" id="adminToggle" aria-label="Open portfolio editor" tabindex="-1" aria-hidden="true">Edit portfolio</button></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -300,7 +294,6 @@ footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(window.Lenis&&!still){const l=new Lenis({lerp:.09});(function r(t){l.raf(t);requestAnimationFrame(r)})(0);
   document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();l.scrollTo(t,{offset:-(document.querySelector('nav').offsetHeight+12)})}}))}
-const pulse=document.getElementById('pulse');
 /* Hero animation â€” Bronze (scatter) -> Silver (grid) -> Gold (bars) */
 (function(){
   const svg=document.getElementById('viz'),NS='http://www.w3.org/2000/svg',C=24,R=10,W=600,H=380,gx=W/C,gy=H/R;
@@ -329,40 +322,70 @@ let C=structuredClone(DEFAULT);
 /* Firestore overrides starter content while keeping legacy documents compatible. */
 const merge=j=>{
   if(!j||typeof j!=='object'||!Object.keys(j).length) return DEFAULT;
+  const profileNeedsUpdate=(Number(j.profile&&j.profile.aboutRevision)||0)<DEFAULT.profile.aboutRevision;
   const profile={...DEFAULT.profile,...(j.profile||{})};
-  if((Number(j.profile&&j.profile.aboutRevision)||0)<DEFAULT.profile.aboutRevision){
-    ['headline','summary','seoDescription','availableFor','aboutTitle','aboutLead','aboutBody','aboutRevision','focusSkills','highlights'].forEach(key=>profile[key]=structuredClone(DEFAULT.profile[key]));
+  if(profileNeedsUpdate){
+    ['headline','summary','seoTitle','seoDescription','location','availableFor','aboutTitle','aboutLead','aboutBody','aboutRevision','focusSkills','highlights','resumeUrl'].forEach(key=>profile[key]=structuredClone(DEFAULT.profile[key]));
   }
-  const legacy=(Number(j.contentRevision)||0)<DEFAULT.contentRevision;
+  const legacy=(Number(j.contentRevision)||0)<DEFAULT.contentRevision||profileNeedsUpdate;
+  if(legacy)profile.resumeUrl=DEFAULT.profile.resumeUrl;
   const oldResume=j.resume||{};
+  const resumeNeedsUpdate=(Number(oldResume.resumeRevision)||0)<DEFAULT.resume.resumeRevision;
   const resume={...DEFAULT.resume,...oldResume,
-    title:legacy&&(!oldResume.title||oldResume.title==='Experience & Education')?DEFAULT.resume.title:(oldResume.title||DEFAULT.resume.title),
-    summary:legacy&&!String(oldResume.summary||'').trim()?DEFAULT.resume.summary:(oldResume.summary||''),
-    education:Array.isArray(oldResume.education)?(legacy&&!oldResume.education.length?DEFAULT.resume.education:oldResume.education):DEFAULT.resume.education,
-    certifications:Array.isArray(oldResume.certifications)?oldResume.certifications:DEFAULT.resume.certifications,
-    achievements:Array.isArray(oldResume.achievements)?(legacy&&!oldResume.achievements.length?DEFAULT.resume.achievements:oldResume.achievements):DEFAULT.resume.achievements
+    title:resumeNeedsUpdate?DEFAULT.resume.title:(oldResume.title||DEFAULT.resume.title),
+    summary:resumeNeedsUpdate?DEFAULT.resume.summary:(oldResume.summary||''),
+    education:resumeNeedsUpdate?structuredClone(DEFAULT.resume.education):(Array.isArray(oldResume.education)?oldResume.education:DEFAULT.resume.education),
+    certifications:resumeNeedsUpdate?structuredClone(DEFAULT.resume.certifications):(Array.isArray(oldResume.certifications)?oldResume.certifications:DEFAULT.resume.certifications),
+    achievements:resumeNeedsUpdate?structuredClone(DEFAULT.resume.achievements):(Array.isArray(oldResume.achievements)?oldResume.achievements:DEFAULT.resume.achievements),
+    resumeRevision:DEFAULT.resume.resumeRevision
   };
   const navigation=Array.isArray(j.navigation)?j.navigation.map(item=>({...item})):structuredClone(DEFAULT.navigation);
   if(legacy){
-    const resumeLink=navigation.find(item=>item.url==='#experience');
-    if(resumeLink&&resumeLink.label==='Experience & Resume')resumeLink.label='Education';
-    if(resume&&(resume.education.length||resume.achievements.length)&&!resumeLink)navigation.splice(Math.max(0,navigation.length-1),0,{label:'Education',url:'#experience'});
+    let resumeLink=navigation.find(item=>item.url==='#experience');
+    if(resumeLink)resumeLink.label='Experience & Resume';
+    if(!resumeLink)navigation.splice(Math.max(0,navigation.length-1),0,{label:'Experience & Resume',url:'#experience'});
   }
-  const skills=Array.isArray(j.skills)?structuredClone(j.skills):structuredClone(DEFAULT.skills);
-  if(legacy)DEFAULT.skills.forEach((base,index)=>{
-    const oldName=['Bronze','Silver','Gold'][index];
-    const current=skills.find(group=>group.name===base.name)||skills.find(group=>group.name===oldName);
-    if(!current)skills.push(structuredClone(base));
-    else{
-      if(current.name===oldName)current.name=base.name;
-      current.items=[...new Set([...(Array.isArray(current.items)?current.items:[]),...base.items])];
-    }
-  });
+  const skills=legacy?structuredClone(DEFAULT.skills):(Array.isArray(j.skills)?structuredClone(j.skills):structuredClone(DEFAULT.skills));
   const contacts=Array.isArray(j.contacts)?j.contacts.map(item=>({...item})):structuredClone(DEFAULT.contacts);
-  if(legacy)DEFAULT.contacts.forEach(link=>{if(!contacts.some(item=>item.url===link.url))contacts.push(structuredClone(link))});
+  if(legacy){
+    DEFAULT.contacts.forEach(link=>{
+      const existing=/resume/i.test(link.label||'')?contacts.find(item=>/resume/i.test(item.label||'')):contacts.find(item=>item.url===link.url);
+      if(existing){
+        if(/resume/i.test(link.label||'')&&/Girish_T_Resume\.pdf|GirishResume\.pdf/i.test(existing.url||'')){
+          existing.url=link.url;
+          existing.label=link.label;
+        }
+      }else contacts.push(structuredClone(link));
+    });
+  }
   const texts={...DEFAULT.texts,...(j.texts||{})};
   if(legacy){
     ['stackTitle','stackLede','stackLearning','contactTitle','contactLede'].forEach(key=>texts[key]=DEFAULT.texts[key]);
+  }
+  const projects=Array.isArray(j.projects)?j.projects.map(q=>{
+    const id=q.id||projectId(q.title),base=DEFAULT.projects.find(d=>d.id===id||d.title===q.title)||{};
+    return {...base,...q,id,
+      images:Array.isArray(q.images)?q.images:(base.images||[]),
+      kpis:Array.isArray(q.kpis)?q.kpis:(base.kpis||[]),
+      extraLinks:Array.isArray(q.extraLinks)?q.extraLinks:(base.extraLinks||[]),
+      caseStudySections:Array.isArray(q.caseStudySections)?q.caseStudySections:(base.caseStudySections||[])
+    };
+  }):structuredClone(DEFAULT.projects);
+  if(legacy){
+    const ecommerce=projects.find(p=>p.id==='ecommerce-revenue-profitability-analytics'||(/e-?commerce/i.test(p.id+' '+p.title)&&/(revenue|profitability|sales|customer)/i.test(p.id+' '+p.title)));
+    if(ecommerce){
+      const base=DEFAULT.projects.find(p=>p.id==='ecommerce-revenue-profitability-analytics');
+      ecommerce.title=base.title;
+      ecommerce.tools=base.tools;
+      ecommerce.cap=base.cap;
+      ecommerce.points=[...new Set([...base.points,...(Array.isArray(ecommerce.points)?ecommerce.points:[])])];
+    }
+    DEFAULT.projects.filter(p=>p.id==='financial-transaction-intelligence-revenue-assurance'||p.id==='finance-customer-churn-retention-analytics').forEach(base=>{
+      if(!projects.some(p=>p.id===base.id||p.title===base.title))projects.unshift(structuredClone(base));
+    });
+    const financial=projects.find(p=>p.id==='financial-transaction-intelligence-revenue-assurance');
+    const churn=projects.find(p=>p.id==='finance-customer-churn-retention-analytics');
+    if(financial&&churn)projects.splice(0,projects.length,financial,churn,...projects.filter(p=>p!==financial&&p!==churn));
   }
   return {
     ...DEFAULT,
@@ -370,20 +393,12 @@ const merge=j=>{
     contentRevision:DEFAULT.contentRevision,
     profile,
     resume,
-    experience:Array.isArray(j.experience)?j.experience:DEFAULT.experience,
+    experience:legacy?structuredClone(DEFAULT.experience):(Array.isArray(j.experience)?j.experience:DEFAULT.experience),
     texts,
     hide:{...DEFAULT.hide,...(j.hide||{})},
     navigation,
     skills,
-    projects:Array.isArray(j.projects)?j.projects.map(q=>{
-      const id=q.id||projectId(q.title),base=DEFAULT.projects.find(d=>d.id===id||d.title===q.title)||{};
-      return {...base,...q,id,
-        images:Array.isArray(q.images)?q.images:(base.images||[]),
-        kpis:Array.isArray(q.kpis)?q.kpis:(base.kpis||[]),
-        extraLinks:Array.isArray(q.extraLinks)?q.extraLinks:(base.extraLinks||[]),
-        caseStudySections:Array.isArray(q.caseStudySections)?q.caseStudySections:(base.caseStudySections||[])
-      };
-    }):DEFAULT.projects,
+    projects,
     contacts,
     sections:Array.isArray(j.sections)?j.sections:DEFAULT.sections
   };
@@ -499,7 +514,8 @@ function renderAll(){
   const heroSkills=$('heroSkills');heroSkills.replaceChildren();
   (p.focusSkills||[]).forEach(s=>heroSkills.append(el('span','',s)));
   const stages=$('skillStages');stages.replaceChildren();
-  (C.skills||[]).slice(0,3).forEach(g=>stages.append(el('span','',g.name||'')));
+  const pipelineStages=Array.isArray(t.pipelineStages)&&t.pipelineStages.length?t.pipelineStages:(C.skills||[]).slice(0,3).map(g=>g.name||'');
+  pipelineStages.slice(0,3).forEach(label=>stages.append(el('span','',label||'')));
   if(stages.lastElementChild)stages.lastElementChild.classList.add('on');
 
   /* Skill layers */
@@ -586,10 +602,17 @@ window.PF={get:()=>C,set:c=>{
 },ready:()=>contentReady};
 
 /* The editor itself is static JS; Firebase Auth protects every write. */
-$('adminToggle').onclick=()=>{
+const openEditor=()=>{
   if(window.PFAdmin)return PFAdmin.open();
   const s=document.createElement('script');s.src='admin.js';s.onload=()=>PFAdmin.open();document.head.append(s);
 };
+$('adminToggle').onclick=openEditor;
+window.addEventListener('keydown',event=>{
+  if(event.ctrlKey&&event.shiftKey&&event.key==='F9'){
+    event.preventDefault();
+    openEditor();
+  }
+});
 
 /* Public content is read live from Firestore; there is no app server or API fallback. */
 let contentListenerStarted=false;
@@ -601,12 +624,8 @@ function initFirebaseContent() {
       C=cloudData&&Object.keys(cloudData).length?merge(cloudData):structuredClone(DEFAULT);
       renderAll();
       signalContentReady();
-      pulse.className='ok';
-      pulse.lastChild.textContent=cloudData&&Object.keys(cloudData).length?'Live content from Firebase':'Starter content · sign in to publish';
     }, err => {
       signalContentReady();
-      pulse.className='bad';
-      pulse.lastChild.textContent='Firebase unavailable · '+(err.code||'check Firebase settings');
       console.error(err);
     });
   } else {
