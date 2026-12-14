@@ -35,7 +35,7 @@
 
     const images=(project.images||[]).filter(image=>safeUrl(image.src));
     if(images[0]){
-      const cover=make('img','cover');cover.src=safeUrl(images[0].src);cover.alt=images[0].alt||project.title||'Project image';cover.loading='eager';article.append(cover);
+      const cover=make('img','cover');PFMedia.setImage(cover,safeUrl(images[0].src));cover.alt=images[0].alt||project.title||'Project image';cover.loading='eager';article.append(cover);
     }
     if(project.kpis&&project.kpis.length){
       const metrics=make('div','metrics');
@@ -62,14 +62,14 @@
       if(item.body)block.append(make('p','',item.body));
       if(item.bullets&&item.bullets.length){const ul=make('ul');item.bullets.forEach(line=>ul.append(make('li','',line)));block.append(ul)}
       const src=safeUrl(item.image);
-      if(src){const img=make('img','cover');img.src=src;img.alt=item.imageAlt||item.heading||'';img.loading='lazy';block.append(img)}
+      if(src){const img=make('img','cover');PFMedia.setImage(img,src);img.alt=item.imageAlt||item.heading||'';img.loading='lazy';block.append(img)}
       article.append(block);
     });
 
     if(images.length>1){
       const gallerySection=make('section','content-section');gallerySection.append(make('h2','','Project images'));
       const gallery=make('div','gallery');
-      images.forEach(image=>{const img=make('img');img.src=safeUrl(image.src);img.alt=image.alt||project.title||'Project image';img.loading='lazy';gallery.append(img)});
+      images.forEach(image=>{const img=make('img');PFMedia.setImage(img,safeUrl(image.src));img.alt=image.alt||project.title||'Project image';img.loading='lazy';gallery.append(img)});
       gallerySection.append(gallery);article.append(gallerySection);
     }
     if(project.note)section('Notes',project.note);
@@ -77,8 +77,8 @@
     const actions=make('div','actions');
     [[project.github,'View source code',false],...(project.extraLinks||[]).filter(link=>!/case study/i.test(link.label||'')).map(link=>[link.url,link.label,!!link.primary])].forEach(([url,label,primary])=>{
       const href=safeUrl(url);if(!href)return;
-      const a=make('a','btn'+(primary?' primary':''),label||'Open link');a.href=href;
-      if(/^https?:/i.test(href)){a.target='_blank';a.rel='noopener noreferrer'}
+      const a=make('a','btn'+(primary?' primary':''),label||'Open link');PFMedia.setLink(a,href);
+      if(/^https?:|^firestore-media:/i.test(href)){a.target='_blank';a.rel='noopener noreferrer'}
       actions.append(a);
     });
     const back=make('a','btn','Back to all projects');back.href='index.html#work';actions.append(back);

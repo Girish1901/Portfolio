@@ -42,6 +42,7 @@ st.textContent = `
 .pfL input:focus{border-color:#FF2A8A;outline:none}
 .pfL button{font:inherit;color:#fff;background:#FF2A8A;border:0;border-radius:99px;padding:.7rem 1.4rem;cursor:pointer;font-weight:600;margin-top:.4rem;width:100%}
 .pfL p{color:#FF2A8A;min-height:1.3em;margin-top:.6rem;font-size:.88rem}
+@media(max-width:600px){.pfA{width:100vw;padding:0 .9rem 2.5rem;border-left:0}.pfA .top{padding-top:.7rem}.pfA .tabs{gap:.35rem}.pfA button{min-height:42px;padding:.38rem .78rem}.pfA .card{padding:.8rem}.pfA .img-card{align-items:flex-start;flex-wrap:wrap}.pfA .img-card .img-meta{flex-basis:calc(100% - 92px)}.pfA input,.pfA textarea{min-height:44px;font-size:16px!important}}
 `;
 document.head.append(st);
 
@@ -50,15 +51,43 @@ window._activeProjectIdx = 0;
 
 let writeQueue=Promise.resolve(), changeVersion=0;
 
-// Upload files directly from the browser to Firebase Storage.
-async function uploadAnyFile(file, prefix = 'uploads', customName = null) {
-  if(!window.FB||!window.FB.uploadFile)throw new Error('Firebase Storage is not available.');
-  return window.FB.uploadFile(file,prefix,customName||file.name);
+const MAX_MEDIA_LENGTH=880000;
+const readFileDataUrl=file=>new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('The selected file could not be read.'));reader.readAsDataURL(file);
+});
+async function compressImage(file){
+  if(!window.createImageBitmap)throw new Error('This browser cannot resize the selected image. Try a recent version of Chrome, Edge, Firefox, or Safari.');
+  const bitmap=await createImageBitmap(file);
+  let scale=Math.min(1,1600/bitmap.width,1600/bitmap.height),quality=.84;
+  const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
+  for(let attempt=0;attempt<12;attempt++){
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const dataUrl=canvas.toDataURL('image/jpeg',quality);
+    if(dataUrl.length<=MAX_MEDIA_LENGTH){bitmap.close();return dataUrl}
+    if(quality>.58)quality-=.08;else{scale*=.82;quality=.82}
+  }
+  bitmap.close();throw new Error('This image is too large to fit in Firestore after compression. Choose a smaller image.');
+}
+async function uploadAnyFile(file){
+  if(!window.FB||!window.FB.saveMedia)throw new Error('Firebase Firestore is not available.');
+  if(!window.FB.getCurrentUser())throw new Error('Sign in to Firebase before saving files.');
+  if(!file||!file.size)throw new Error('Choose a file to save.');
+  if(file.size>15*1024*1024)throw new Error('Choose a file smaller than 15 MB.');
+  const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name||'');
+  const isImage=/^image\//i.test(file.type||'')||/\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(file.name||'');
+  if(!isPdf&&!isImage)throw new Error('Choose an image or PDF file.');
+  if(isPdf&&file.size>640*1024)throw new Error('PDFs must be 640 KB or smaller to fit within Firestore’s free document size limit.');
+  const dataUrl=isPdf?`data:application/pdf;base64,${(await readFileDataUrl(file)).split(',').pop()}`:await compressImage(file);
+  if(dataUrl.length>MAX_MEDIA_LENGTH)throw new Error('This file is too large for Firestore. Choose a smaller file.');
+  const id=crypto.randomUUID().replace(/-/g,'');
+  await window.FB.saveMedia(id,{dataUrl,contentType:isPdf?'application/pdf':'image/jpeg',name:file.name||'portfolio-file'});
+  return `firestore-media://${id}?v=${Date.now()}`;
 }
 
 const live=()=>{
   dirty=true;changeVersion++;
-  if(msg)msg.textContent='Changes detected — saving to Firebase…';
+  if(msg)msg.textContent='Changes detected — saving to Firestore…';
   clearTimeout(timer);
   timer=setTimeout(()=>{PF.set(structuredClone(W));saveAll(true).catch(err=>{if(msg)msg.textContent='Save failed: '+err.message})},400);
 };
@@ -97,39 +126,23 @@ const lines = (key) => ({
 
 function fileUploader(parent,label,onUploaded,prefix='images',accept='image/*') {
   const box=$('div','file-up');box.append($('b','',label));
-  const hint=$('div','','Stored in Firebase Storage · 15 MB maximum.');
+  const hint=$('div','','Saved in Firestore. Images are resized automatically; PDFs must be 640 KB or smaller. No Storage bucket is used.');
   hint.style.fontSize='.78rem';hint.style.color='#9A9AA6';hint.style.marginBottom='.4rem';box.append(hint);
   const inp=$('input');inp.type='file';inp.accept=accept;
   inp.onchange=async()=>{
     const file=inp.files&&inp.files[0];if(!file)return;
     box.style.opacity='.5';
     try{
-      if(file.size>15*1024*1024)throw new Error('Choose a file smaller than 15 MB.');
-      if(msg)msg.textContent='Uploading '+file.name+' to Firebase Storage…';
-      const url=await uploadAnyFile(file,prefix);
+      if(msg)msg.textContent='Saving '+file.name+' to Firestore...';
+      const url=await uploadAnyFile(file);
       await onUploaded(url);
       await saveAll();
-      if(msg)msg.textContent='Uploaded and saved to Firebase: '+file.name;
+      if(msg)msg.textContent='Saved file and portfolio changes to Firestore: '+file.name;
     }catch(err){
-      console.error('Firebase Storage upload failed:',err);
-      const code=err?.code||'storage/error';
-      const raw=err?.customData?.serverResponse||err?.serverResponse||'';
-      let detail='';
-      if(typeof raw==='string'&&raw){try{const parsed=JSON.parse(raw);detail=parsed?.error?.message||parsed?.message||raw}catch{detail=raw}}
-      else if(raw&&typeof raw==='object')detail=raw?.error?.message||raw?.message||JSON.stringify(raw);
-      const hints={
-        'storage/unauthenticated':'Sign in to the Firebase owner account and try again.',
-        'storage/unauthorized':'Firebase Storage rules denied this upload. Publish storage.rules and confirm the signed-in email is allowed.',
-        'storage/bucket-not-found':'The configured Firebase Storage bucket was not found. Check the bucket name in Firebase Console → Storage.',
-        'storage/project-not-found':'Firebase Storage is not enabled for this Firebase project.',
-        'storage/quota-exceeded':'Firebase Storage quota or billing is blocking this upload. Check the project plan and Storage usage.',
-        'storage/unknown':'Firebase Storage returned an unknown server error. Check the bucket, project billing, and published Storage rules.'
-      };
-      let message=[hints[code]||err?.message||'Upload failed.',`Code: ${code}`,detail&&`Server response: ${detail}`].filter(Boolean).join('\n');
-      const bucket=window.FB?.storage?.app?.options?.storageBucket;
-      if(bucket)message+=`\nConfigured bucket: ${bucket}`;
-      if(msg)msg.textContent='Upload failed: '+message.replace(/\n/g,' · ');
-      alert('Upload failed:\n'+message);
+      console.error('Firestore file save failed:',err);
+      const message=err?.message||'Could not save this file to Firestore.';
+      if(msg)msg.textContent='File save failed: '+message;
+      alert('File save failed: '+message);
     }
     finally{box.style.opacity='1';inp.value=''}
   };
@@ -151,16 +164,16 @@ function list(parent, arr, make, draw, addLabel, onAdd = () => {}) {
 async function saveAll(silent=false){
   if(!window.FB||!window.FB.saveContent||!window.FB.getCurrentUser())throw new Error('Sign in to Firebase before saving.');
   const snapshot=structuredClone(W),version=changeVersion;
-  if(!silent&&msg)msg.textContent='Saving to Firebase…';
+  if(!silent&&msg)msg.textContent='Saving to Firestore…';
   writeQueue=writeQueue.then(()=>window.FB.saveContent(snapshot));
   try{
     await writeQueue;
     if(version===changeVersion){dirty=false;saved=snapshot;}
     PF.set(snapshot);
-    if(!silent&&msg)msg.textContent='Saved to Firebase.';
+    if(!silent&&msg)msg.textContent='Saved to Firestore.';
   }catch(err){
     dirty=true;writeQueue=Promise.resolve();
-    if(msg)msg.textContent='Firebase save failed: '+err.message;
+    if(msg)msg.textContent='Firestore save failed: '+err.message;
     throw err;
   }
 }
@@ -198,13 +211,13 @@ const TABS = {
       pTabs.append(btn);
     });
     
-    const addBtn = $('button', '', 'âž• New Project');
+    const addBtn = $('button', '', '+ New Project');
     addBtn.onclick = () => {
       W.projects.push({
         id: crypto.randomUUID(),
         title: 'New Analytics Project',
         summary: '', role: '', duration: '', team: '', dataset: '',
-        tools: 'SQL Â· Power BI Â· DAX Â· Python',
+        tools: 'SQL · Power BI · DAX · Python',
         big: 0, pre: '', suf: '', dec: 0, cap: 'records analyzed',
         businessProblem: '', points: [], questions: [],
         finding: '', businessValue: '', images: [],
@@ -221,7 +234,7 @@ const TABS = {
     const currIdx = window._activeProjectIdx;
     const p = W.projects[currIdx];
     if (!p) {
-      b.append($('p', '', 'No projects found. Click âž• New Project to add one.'));
+      b.append($('p', '', 'No projects found. Click + New Project to add one.'));
       return;
     }
     
@@ -255,9 +268,9 @@ const TABS = {
     field(card, 'Timeline', p, 'duration');
     field(card, 'Team', p, 'team');
     field(card, 'Dataset', p, 'dataset');
-    field(card, 'Tools (e.g. SQL Â· Power BI Â· DAX Â· Python)', p, 'tools');
+    field(card, 'Tools (e.g. SQL · Power BI · DAX · Python)', p, 'tools');
     field(card, 'Highlight KPI Number (e.g. 158.8, 20.37, 899.9)', p, 'big', { num: 1 });
-    field(card, 'Prefix before number (e.g. $ or â‚¹)', p, 'pre');
+    field(card, 'Prefix before number (e.g. $ or INR)', p, 'pre');
     field(card, 'Suffix after number (e.g. M, K+, %)', p, 'suf');
     field(card, 'Decimals to show', p, 'dec', { num: 1 });
     field(card, 'Caption under the KPI number', p, 'cap');
@@ -313,7 +326,7 @@ const TABS = {
       p.images.forEach((img, imIdx) => {
         const item = $('div', 'img-card');
         const thumb = $('img');
-        thumb.src = img.src;
+        PFMedia.setImage(thumb,img.src);
         thumb.onerror = () => { thumb.src = 'img/profile.jpg'; };
         
         const meta = $('div', 'img-meta');
@@ -333,7 +346,7 @@ const TABS = {
         urlInput.style.marginTop = '.3rem';
         urlInput.oninput = () => {
           img.src = urlInput.value;
-          thumb.src = urlInput.value;
+          PFMedia.setImage(thumb,urlInput.value);
           live();
         };
         meta.append(capInput, urlInput);
@@ -356,7 +369,7 @@ const TABS = {
     urlImage.onclick=()=>{p.images.push({src:'',alt:p.title||'Project image'});live();draw_()};
     card.append(urlImage);
     
-    fileUploader(card, 'âž• Upload Screenshot', (url) => {
+    fileUploader(card, 'Upload Screenshot', (url) => {
       if (!p.images) p.images = [];
       p.images.push({ src: url, alt: p.title || 'Screenshot' });
       draw_();
@@ -369,10 +382,10 @@ const TABS = {
     botRow.style.gap = '.5rem';
     botRow.style.flexWrap = 'wrap';
     
-    const svBtn = $('button', 'sv', 'ðŸ’¾ Save Project Changes');
+    const svBtn = $('button', 'sv', 'Save Project Changes');
     svBtn.onclick = async () => { await saveAll(); };
     
-    const upBtn = $('button', 'sm', 'â¬†ï¸ Move Up');
+    const upBtn = $('button', 'sm', 'Move Up');
     upBtn.onclick = () => {
       if (currIdx > 0) {
         swap(W.projects, currIdx, currIdx - 1);
@@ -382,7 +395,7 @@ const TABS = {
       }
     };
     
-    const dnBtn = $('button', 'sm', 'â¬‡ï¸ Move Down');
+    const dnBtn = $('button', 'sm', 'Move Down');
     dnBtn.onclick = () => {
       if (currIdx < W.projects.length - 1) {
         swap(W.projects, currIdx, currIdx + 1);
@@ -423,10 +436,10 @@ const TABS = {
     field(b,'Hero skill tags (one per line)',p,'focusSkills',lines('focusSkills'));
     field(b,'Profile photo URL',p,'avatarUrl');
     field(b,'Resume URL',p,'resumeUrl');
-    const preview=$('div','thumb-preview'),img=$('img');img.src=p.avatarUrl||'img/profile.jpg';img.alt=p.name;
+    const preview=$('div','thumb-preview'),img=$('img');PFMedia.setImage(img,p.avatarUrl||'img/profile.jpg');img.alt=p.name;
     img.onerror=()=>{if(img.dataset.fallback)return;img.dataset.fallback='1';img.src='img/profile.jpg'};
     preview.append(img,$('div','','Current profile photo'));b.append(preview);
-    fileUploader(b,'Upload profile photo',url=>{p.avatarUrl=url;img.src=url},'profile','image/*');
+    fileUploader(b,'Upload profile photo',url=>{p.avatarUrl=url;PFMedia.setImage(img,url)},'profile','image/*');
     if(!Array.isArray(p.highlights))p.highlights=[];
     b.append($('b','','About highlights'));
     list(b,p.highlights,()=>({value:'',label:''}),(c,h)=>{field(c,'Value',h,'value');field(c,'Label',h,'label')},'Add highlight');
@@ -504,6 +517,14 @@ const TABS = {
       field(c,'Date',x,'date');
       field(c,'Credential URL (optional)',x,'url');
     },'Add certification',ensureResumeNavigation);
+    if(!Array.isArray(r.achievements))r.achievements=[];
+    b.append($('b','','Achievements'));
+    list(b,r.achievements,()=>({title:'',date:'',description:'',url:''}),(c,x)=>{
+      field(c,'Achievement',x,'title');
+      field(c,'Date (optional)',x,'date');
+      field(c,'Details',x,'description',{area:1,rows:3});
+      field(c,'Related link (optional)',x,'url');
+    },'Add achievement',ensureResumeNavigation);
     field(b,'Resume PDF URL',W.profile,'resumeUrl');
     fileUploader(b,'Upload resume PDF',url=>{
       W.profile.resumeUrl=url;
@@ -530,7 +551,7 @@ function edit(){
   W=structuredClone(PF.get());dirty=false;panel?.remove();
   panel=$('div','pfA');panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Edit portfolio');
   const top=$('div','top'),acts=$('div','acts'),tabs=$('div','tabs');msg=$('div','msg');body=$('div');
-  top.append($('b','','Portfolio Editor · changes save to Firebase'),acts,msg,tabs);
+  top.append($('b','','Portfolio Editor · changes save to Firestore'),acts,msg,tabs);
   const sv=$('button','sv','Save now'),cl=$('button','','Close'),lo=$('button','','Sign out');
   sv.onclick=()=>saveAll().catch(err=>{if(msg)msg.textContent='Save failed: '+err.message});
   cl.onclick=()=>{if(dirty&&!confirm('Close while changes are still saving?'))return;clearTimeout(timer);panel.remove();PF.set(structuredClone(saved))};

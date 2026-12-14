@@ -4,6 +4,7 @@ import {
   getFirestore,
   doc,
   setDoc,
+  getDoc,
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {
@@ -12,19 +13,12 @@ import {
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {
-  getStorage,
-  ref,
-  uploadBytes,
-  getDownloadURL
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
 // Official client config for harshiprotfolio
 const defaultFirebaseConfig = {
   apiKey: "AIzaSyBBo0x_8TDFXVf9GfJS4ep8EqZa1ygsNpU",
   authDomain: "harshiprotfolio.firebaseapp.com",
   projectId: "harshiprotfolio",
-  storageBucket: "harshiprotfolio.firebasestorage.app",
   messagingSenderId: "969369393521",
   appId: "1:969369393521:web:2a70acbabd1da2ce23bed0",
   measurementId: "G-LW07F18MYC"
@@ -35,13 +29,12 @@ const cfg = (window.__firebaseConfig && window.__firebaseConfig.apiKey && !windo
   ? window.__firebaseConfig
   : defaultFirebaseConfig;
 
-let app, db, auth, storage;
+let app, db, auth;
 
 try {
   app = getApps().length ? getApps()[0] : initializeApp(cfg);
   db = getFirestore(app);
   auth = getAuth(app);
-  storage = getStorage(app);
 } catch(e) {
   console.warn("Firebase initialization warning:", e);
 }
@@ -53,7 +46,6 @@ window.FB = {
   app,
   db,
   auth,
-  storage,
 
   // Real-time listener for content
   listenContent: (callback, onError = () => {}) => {
@@ -88,6 +80,33 @@ window.FB = {
     return true;
   },
 
+  // Keep uploaded portfolio images and PDFs in Firestore, without Cloud Storage.
+  saveMedia: async (id, media) => {
+    if (!db) throw new Error("Firestore not initialized");
+    if (!auth || !auth.currentUser) throw new Error("Sign in to Firebase before saving files.");
+    if (!/^[a-zA-Z0-9_-]{1,120}$/.test(id || "")) throw new Error("Invalid media id.");
+    if (!media || typeof media.dataUrl !== "string" || media.dataUrl.length > 880000) {
+      throw new Error("This file is too large for Firestore. Use an image under 15 MB or a PDF under 640 KB.");
+    }
+    if (!/^data:(image\/jpeg|application\/pdf);base64,/.test(media.dataUrl)) {
+      throw new Error("Only compressed JPEG images and PDF documents can be saved.");
+    }
+    const record = {
+      dataUrl: media.dataUrl,
+      contentType: media.contentType,
+      name: String(media.name || "portfolio-file").slice(0, 180)
+    };
+    await setDoc(doc(db, "portfolioMedia", id), record);
+    return true;
+  },
+
+  getMedia: async (id) => {
+    if (!db) throw new Error("Firestore not initialized");
+    if (!/^[a-zA-Z0-9_-]{1,120}$/.test(id || "")) throw new Error("Invalid media id.");
+    const snapshot = await getDoc(doc(db, "portfolioMedia", id));
+    return snapshot.exists() ? snapshot.data() : null;
+  },
+
   // Auth helpers
   login: async (email, password) => {
     if (!auth) throw new Error("Firebase Auth not initialized");
@@ -105,23 +124,5 @@ window.FB = {
 
   getCurrentUser: () => {
     return auth ? auth.currentUser : null;
-  },
-
-  // Storage upload helper with fallback support
-  uploadFile: async (fileOrBlob, pathPrefix = "uploads", customName = null) => {
-    if (!storage) throw new Error("Firebase Storage not initialized");
-    if (!auth || !auth.currentUser) throw new Error("Sign in to Firebase before uploading files.");
-    if (!fileOrBlob || !fileOrBlob.size) throw new Error("Choose a file to upload.");
-    if (fileOrBlob.size > 15 * 1024 * 1024) throw new Error("Files must be smaller than 15 MB.");
-    const rawName = customName || fileOrBlob.name || ("file_" + Date.now());
-    const cleanName = `${Date.now()}_${rawName.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    const extension = rawName.split(".").pop().toLowerCase();
-    const inferredTypes = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" };
-    const contentType = extension === "pdf" ? "application/pdf" : (fileOrBlob.type || inferredTypes[extension]);
-    if (!contentType) throw new Error("Could not determine the file type. Choose a PDF, JPEG, PNG, WebP, or GIF.");
-    const fileRef = ref(storage, `${pathPrefix}/${cleanName}`);
-    const snapshot = await uploadBytes(fileRef, fileOrBlob, { contentType });
-    const downloadURL = await getDownloadURL(snapshot.ref);
-    return downloadURL;
   }
 };

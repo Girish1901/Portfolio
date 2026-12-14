@@ -1,36 +1,34 @@
 # Girish Portfolio
 
-The portfolio is a static HTML, CSS, and browser JavaScript site. Cloudflare serves the files from the public folder; Firebase Authentication, Firestore, and Storage provide admin sign-in, live content, and file uploads. The site does not need an Express server, Node runtime, or API routes.
+A static HTML, CSS, and browser JavaScript portfolio. Cloudflare Workers serves the files in public/; Firebase Authentication and Cloud Firestore provide editor sign-in, live content, and uploaded portfolio files. The site needs no Node server, API routes, Firebase Storage bucket, or build command.
 
-## Cloudflare Workers (Static Assets)
+## Deploy to Cloudflare Workers
 
-This is a static HTML, CSS, and browser JavaScript site. `wrangler.jsonc` serves the `public/` directory as Worker Static Assets; the site does not require a Node server or a build step. The configured Worker name is `girishportfolio` and must match the Cloudflare Worker being deployed.
+The Worker name in wrangler.jsonc is girishportfolio. Connect this repository to Workers Builds with:
 
-For Workers Builds, connect this GitHub repository to the Worker and set:
-
-- Production branch: `main`
-- Root directory: `/`
+- Production branch: main
+- Root directory: /
 - Build command: leave blank
-- Deploy command: `npx wrangler deploy`
-- Preview command: `npx wrangler preview`
+- Deploy command: npx wrangler deploy
 
-Enable the `workers.dev` route under the Worker’s Domains & Routes settings. Once the Git connection is active, pushes to `main` deploy the contents of `public/`.
+Enable the workers.dev hostname under the Worker's Domains & Routes settings. New commits to main deploy the static assets from public/.
 
 ## Firebase setup
 
-The Firebase web app configuration is in public/firebase-config.js. Firebase web API keys are public identifiers; Firebase Authentication and Security Rules protect writes.
+The Firebase web app config is in public/firebase-config.js. It contains public client identifiers; Firebase Authentication and Firestore Security Rules protect writes.
 
-1. In Firebase Console, enable Email/Password under Authentication and create the portfolio owner's account.
-2. Create or select the portfolio Firestore database and provision a Cloud Storage bucket. Firebase Storage currently requires the project to use the Blaze plan. In Firebase Console → Storage → Files, copy the bucket name shown there and make sure it exactly matches `storageBucket` in `public/firebase-config.js`. New buckets use `PROJECT_ID.firebasestorage.app`; older buckets may use `PROJECT_ID.appspot.com`. See [Firebase Storage setup](https://firebase.google.com/docs/storage/web/start) and [Storage billing requirements](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024).
-3. Add the Cloudflare Pages hostname (and any custom domain) to Firebase Authentication's authorized domains.
-4. Publish firestore.rules and storage.rules. They currently allow writes only for girish.t2004@gmail.com, the email shown in the portfolio. If the Firebase admin account uses another email, replace that email in both rules before publishing.
-5. Deploy the rules with the Firebase CLI: firebase deploy --only firestore:rules,storage. This is a Firebase configuration step; the website itself remains static.
-6. Open the deployed site, choose Edit portfolio in the footer, sign in with the Firebase admin account, and save. The starter content is written to portfolio/content; public pages then read it live.
+1. In Firebase Console, enable Email/Password under Authentication and create the portfolio owner account.
+2. Create or select the project's Firestore database. No Cloud Storage bucket is used.
+3. Add the Worker hostname and any custom domain to Firebase Authentication's authorized domains.
+4. Publish the rules in firestore.rules using Firebase Console > Firestore Database > Rules, or run firebase deploy --only firestore:rules. The rules allow public reads for portfolio content and media, and writes only from girish.t2004@gmail.com.
+5. Open the deployed site, choose Edit portfolio, sign in, and save. The public portfolio listens to the portfolio/content Firestore document.
 
-Firestore reads and Storage file reads are public because portfolio content and images are public. Only the configured owner account can write content or upload files. Keep the rules restrictive; do not allow public writes.
+Firestore media files are stored as separate documents in portfolioMedia. The editor compresses images to JPEG and resizes them to fit Firestore's 1 MiB document limit. PDF uploads are limited to 640 KB. The resume already included in public/ can be linked without uploading it again. Images can also be added by URL.
+
+Firestore includes a free quota for one database: 1 GiB stored data, 50,000 document reads and 20,000 writes per day, and 10 GiB outbound transfer per month. If a Spark project exceeds its no-cost quota, Firestore pauses that product for the remainder of the month; it does not automatically switch to paid usage. See [Firestore pricing and free quota](https://firebase.google.com/docs/firestore/pricing) and [Firestore limits](https://firebase.google.com/docs/firestore/quotas).
 
 ## Editing
 
-The footer editor saves profile details, navigation, skills, projects, case-study sections, project screenshots, custom sections, contact links, and resume URLs to Firestore. Image and PDF files upload directly from the browser to Firebase Storage. Projects and custom sections can be added, removed, and reordered.
+The editor saves profile and About text, resume education and achievements, experience, skills, navigation, custom sections, contact links, projects, case studies, project screenshots, and the resume link to Firestore. Changes auto-save while editing and can also be saved with Save now. Lists can be added, reordered, and removed.
 
-Legacy project URLs (adidas.html, churn.html, cinema.html, ecommerce.html, and upi.html) redirect to the shared Firebase-backed case-study page.
+Legacy project URLs (adidas.html, churn.html, cinema.html, ecommerce.html, and upi.html) redirect to the shared Firestore-backed case-study page.

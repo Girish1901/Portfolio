@@ -6,5 +6,20 @@ service cloud.firestore {
       allow create, update, delete: if request.auth != null
         && request.auth.token.email == 'girish.t2004@gmail.com';
     }
+
+    match /portfolioMedia/{mediaId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.token.email == 'girish.t2004@gmail.com'
+        && request.resource.data.keys().hasOnly(['dataUrl', 'contentType', 'name'])
+        && request.resource.data.keys().hasAll(['dataUrl', 'contentType', 'name'])
+        && request.resource.data.dataUrl is string
+        && request.resource.data.dataUrl.size() <= 880000
+        && request.resource.data.contentType in ['image/jpeg', 'application/pdf']
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 180;
+      allow delete: if request.auth != null
+        && request.auth.token.email == 'girish.t2004@gmail.com';
+    }
   }
 }
