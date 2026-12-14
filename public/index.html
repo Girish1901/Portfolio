@@ -25,9 +25,9 @@ h2{font-size:clamp(2rem,4.5vw,3.4rem);margin-bottom:1rem}
 section{padding:clamp(4.5rem,10vw,8rem) 0}
 .lede{color:var(--mute);max-width:56ch}
 nav{position:sticky;top:0;z-index:5;background:rgba(10,10,10,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1rem;min-height:68px}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:68px}
 .logo{font:800 1.25rem var(--d);text-decoration:none;letter-spacing:-.03em}
-nav ul{grid-column:2;display:flex;gap:clamp(.8rem,2vw,1.6rem);list-style:none;padding:0}
+nav ul{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:clamp(.8rem,2vw,1.6rem);list-style:none;padding:0;margin-left:auto;max-width:100%}
 nav ul a{text-decoration:none;color:var(--mute);font-size:.95rem}nav ul a:hover{color:var(--text)}
 @keyframes pl{70%{box-shadow:0 0 0 8px transparent}}
 
@@ -156,9 +156,9 @@ footer .wrap{display:flex;align-items:center;justify-content:flex-start;gap:1rem
   .proj>*,.layer>*{min-width:0}
 }
 @media(min-width:601px) and (max-width:860px){
-  nav .wrap{min-height:64px;grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "links";gap:.25rem .75rem;padding-block:.55rem}
+  nav .wrap{display:grid;min-height:64px;grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "links";gap:.25rem .75rem;padding-block:.55rem}
   nav .logo{grid-area:brand}
-  nav ul{grid-area:links;justify-self:start;flex-wrap:wrap;gap:.2rem 1rem;padding-bottom:.15rem}
+  nav ul{grid-area:links;justify-self:start;margin-left:0;flex-wrap:wrap;gap:.2rem 1rem;padding-bottom:.15rem}
   nav ul a{display:inline-flex;align-items:center;min-height:40px}
   section[id],header[id]{scroll-margin-top:128px}
 }
@@ -200,9 +200,9 @@ footer .wrap{display:flex;align-items:center;justify-content:flex-start;gap:1rem
   .stages{font-size:.65rem}
 }
 @media(max-width:600px){
-  nav .wrap{min-height:58px;grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "links";gap:.2rem .6rem;padding-block:.45rem}
+  nav .wrap{display:grid;min-height:58px;grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "links";gap:.2rem .6rem;padding-block:.45rem}
   nav .logo{grid-area:brand;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  nav ul{grid-area:links;justify-self:start;display:flex;flex-wrap:wrap;gap:.3rem .9rem;min-width:0;padding:0 0 .2rem}
+  nav ul{grid-area:links;justify-self:start;margin-left:0;display:flex;flex-wrap:wrap;gap:.3rem .9rem;min-width:0;padding:0 0 .2rem}
   nav ul li{min-width:0}
   nav ul a{display:inline-flex;align-items:center;min-height:40px;font-size:.82rem;line-height:1.35}
   section[id],header[id]{scroll-margin-top:140px}

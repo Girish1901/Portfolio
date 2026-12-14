@@ -1,26 +1,86 @@
 (() => {
   const $=id=>document.getElementById(id);
-  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+  const make=(tag,cls,text)=>{
+    const element=document.createElement(tag);
+    if(cls)element.className=cls;
+    if(text!=null)element.textContent=String(text);
+    return element;
+  };
   const safeUrl=value=>{
     if(typeof value!=='string'||!value.trim()||/^(javascript|data|vbscript):/i.test(value.trim()))return '';
     return value.trim();
   };
   const slug=value=>String(value||'project').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
   const projectKey=new URLSearchParams(location.search).get('id')||'';
-  const defaults=window.PF_DEFAULT_CONTENT||{profile:{name:'Portfolio'},projects:[]};
+  const defaults=window.PF_DEFAULT_CONTENT||{profile:{name:'Portfolio'},texts:{},projects:[]};
+  const defaultProjects=Array.isArray(defaults.projects)?defaults.projects:[];
+  const resumeProjectIds=['financial-transaction-intelligence-revenue-assurance','finance-customer-churn-retention-analytics'];
 
-  function render(data){
-    const content=data&&Array.isArray(data.projects)?data:defaults;
+  function mergeContent(data){
+    if(!data||typeof data!=='object'||!Object.keys(data).length)return defaults;
+    const profileNeedsUpdate=(Number(data.profile&&data.profile.aboutRevision)||0)<(Number(defaults.profile&&defaults.profile.aboutRevision)||0);
+    const legacy=(Number(data.contentRevision)||0)<(Number(defaults.contentRevision)||0)||profileNeedsUpdate;
+    const profile={...defaults.profile,...(data.profile||{})};
+    const texts={...defaults.texts,...(data.texts||{})};
+    if(legacy){
+      ['allProjectsLabel','workTitle'].forEach(key=>{
+        if(defaults.texts&&defaults.texts[key]!==undefined)texts[key]=defaults.texts[key];
+      });
+    }
+    const source=Array.isArray(data.projects)?data.projects:defaultProjects;
+    const projects=source.filter(item=>item&&typeof item==='object').map(item=>{
+      const id=item.id||slug(item.title);
+      const base=defaultProjects.find(project=>project.id===id||project.title===item.title)||{};
+      const project={...base,...item,id};
+      ['images','kpis','extraLinks','caseStudySections','points','questions'].forEach(key=>{
+        if(!Array.isArray(item[key]))project[key]=Array.isArray(base[key])?base[key]:[];
+      });
+      return project;
+    });
+    if(legacy){
+      const ecommerce=projects.find(project=>
+        project.id==='ecommerce-revenue-profitability-analytics'||
+        (/e-?commerce/i.test(project.id+' '+project.title)&&/(revenue|profitability|sales|customer)/i.test(project.id+' '+project.title))
+      );
+      if(ecommerce){
+        const base=defaultProjects.find(project=>project.id==='ecommerce-revenue-profitability-analytics');
+        if(base){
+          ecommerce.title=base.title;
+          ecommerce.tools=base.tools;
+          ecommerce.cap=base.cap;
+          ecommerce.points=[...new Set([...(base.points||[]),...(Array.isArray(ecommerce.points)?ecommerce.points:[])])];
+        }
+      }
+      resumeProjectIds.forEach(id=>{
+        const base=defaultProjects.find(project=>project.id===id);
+        if(base&&!projects.some(project=>project.id===id))projects.unshift(structuredClone(base));
+      });
+      const resumeProjects=resumeProjectIds.map(id=>projects.find(project=>project.id===id)).filter(Boolean);
+      return {...defaults,...data,profile,texts,projects:[...resumeProjects,...projects.filter(project=>!resumeProjectIds.includes(project.id))]};
+    }
+    return {...defaults,...data,profile,texts,projects};
+  }
+
+  function render(data,noticeMessage=''){
+    const content=mergeContent(data);
     const profile={...defaults.profile,...(content.profile||{})};
     const texts={...defaults.texts,...(content.texts||{})};
-    const projects=(content.projects||[]).map(p=>({...p,id:p.id||slug(p.title)}));
-    const project=projects.find(p=>p.id===projectKey)||projects.find(p=>slug(p.title)===projectKey);
+    const projects=Array.isArray(content.projects)?content.projects:[];
+    const project=projects.find(item=>item.id===projectKey)||projects.find(item=>slug(item.title)===projectKey);
     $('brand').textContent=profile.name||'Portfolio';
     $('backLink').textContent='← '+(texts.allProjectsLabel||texts.workTitle||'All projects');
     $('footer').textContent='© '+new Date().getFullYear()+' '+(profile.name||'Portfolio')+(profile.location?' · '+profile.location:'');
     const article=$('project'),notice=$('notice');
-    if(!project){article.hidden=true;notice.hidden=false;notice.textContent='This project is unavailable. It may have been removed.';return}
-    article.replaceChildren();article.hidden=false;notice.hidden=true;
+    if(!project){
+      article.hidden=true;
+      notice.hidden=false;
+      notice.textContent=noticeMessage||'This project is unavailable. It may have been removed.';
+      return;
+    }
+    article.replaceChildren();
+    article.hidden=false;
+    notice.hidden=!noticeMessage;
+    if(noticeMessage)notice.textContent=noticeMessage;
     document.title=(project.title||'Project')+' · '+(profile.name||'Portfolio');
     const description=project.summary||project.cap||project.businessProblem||'Project case study';
     document.querySelector('meta[name="description"]').content=String(description).slice(0,155);
@@ -30,24 +90,42 @@
     if(project.tools)article.append(make('p','tools',project.tools));
     if(description)article.append(make('p','intro',description));
     const meta=make('div','meta');
-    [[project.role,'Role'],[project.duration,'Timeline'],[project.team,'Team'],[project.dataset,'Dataset']].forEach(([value,label])=>{if(value)meta.append(make('span','chip',label+' · '+value))});
+    [[project.role,'Role'],[project.duration,'Timeline'],[project.team,'Team'],[project.dataset,'Dataset']].forEach(([value,label])=>{
+      if(value)meta.append(make('span','chip',label+' · '+value));
+    });
     if(meta.childElementCount)article.append(meta);
 
-    const images=(project.images||[]).filter(image=>safeUrl(image.src));
-    if(images[0]){
-      const cover=make('img','cover');PFMedia.setImage(cover,safeUrl(images[0].src));cover.alt=images[0].alt||project.title||'Project image';cover.loading='eager';article.append(cover);
+    const images=(Array.isArray(project.images)?project.images:[]).filter(image=>image&&typeof image==='object'&&safeUrl(image.src));
+    if(images.length){
+      const cover=make('img','cover');
+      PFMedia.setImage(cover,safeUrl(images[0].src));
+      cover.alt=images[0].alt||project.title||'Project image';
+      cover.loading='eager';
+      article.append(cover);
     }
-    if(project.kpis&&project.kpis.length){
+    const kpis=Array.isArray(project.kpis)?project.kpis.filter(item=>item&&typeof item==='object'):[];
+    if(kpis.length){
       const metrics=make('div','metrics');
-      project.kpis.forEach(item=>{const card=make('div','metric');card.append(make('strong','',item.kv||''),make('span','',item.kl||''));metrics.append(card)});
+      kpis.forEach(item=>{
+        const card=make('div','metric');
+        card.append(make('strong','',item.kv||''),make('span','',item.kl||''));
+        metrics.append(card);
+      });
       article.append(metrics);
     }
 
     function section(title,body,items){
-      if(!body&&(!items||!items.length))return;
-      const block=make('section','content-section');block.append(make('h2','',title));
-      if(body)block.append(make('p','',body));
-      if(items&&items.length){const ul=make('ul');items.forEach(item=>{if(item)ul.append(make('li','',item))});block.append(ul)}
+      const lines=Array.isArray(items)?items.filter(item=>item!=null&&String(item).trim()):[];
+      const copy=body==null?'':String(body).trim();
+      if(!copy&&!lines.length)return;
+      const block=make('section','content-section');
+      block.append(make('h2','',title));
+      if(copy)block.append(make('p','',copy));
+      if(lines.length){
+        const list=make('ul');
+        lines.forEach(item=>list.append(make('li','',item)));
+        block.append(list);
+      }
       article.append(block);
     }
     section('The problem',project.businessProblem);
@@ -56,43 +134,84 @@
     section('Key finding',project.finding);
     section('Impact',project.businessValue);
 
-    (project.caseStudySections||[]).forEach(item=>{
+    const detailSections=Array.isArray(project.caseStudySections)?project.caseStudySections:[];
+    detailSections.forEach(item=>{
+      if(!item||typeof item!=='object')return;
+      const bullets=Array.isArray(item.bullets)?item.bullets.filter(line=>line!=null&&String(line).trim()):[];
+      const body=item.body==null?'':String(item.body).trim();
+      const image=safeUrl(item.image);
+      if(!item.heading&&!body&&!bullets.length&&!image)return;
       const block=make('section','content-section');
       if(item.heading)block.append(make('h2','',item.heading));
-      if(item.body)block.append(make('p','',item.body));
-      if(item.bullets&&item.bullets.length){const ul=make('ul');item.bullets.forEach(line=>ul.append(make('li','',line)));block.append(ul)}
-      const src=safeUrl(item.image);
-      if(src){const img=make('img','cover');PFMedia.setImage(img,src);img.alt=item.imageAlt||item.heading||'';img.loading='lazy';block.append(img)}
+      if(body)block.append(make('p','',body));
+      if(bullets.length){
+        const list=make('ul');
+        bullets.forEach(line=>list.append(make('li','',line)));
+        block.append(list);
+      }
+      if(image){
+        const img=make('img','cover');
+        PFMedia.setImage(img,image);
+        img.alt=item.imageAlt||item.heading||'Project image';
+        img.loading='lazy';
+        block.append(img);
+      }
       article.append(block);
     });
 
     if(images.length>1){
-      const gallerySection=make('section','content-section');gallerySection.append(make('h2','','Project images'));
+      const gallerySection=make('section','content-section');
+      gallerySection.append(make('h2','','More project images'));
       const gallery=make('div','gallery');
-      images.forEach(image=>{const img=make('img');PFMedia.setImage(img,safeUrl(image.src));img.alt=image.alt||project.title||'Project image';img.loading='lazy';gallery.append(img)});
-      gallerySection.append(gallery);article.append(gallerySection);
+      images.slice(1).forEach(image=>{
+        const img=make('img');
+        PFMedia.setImage(img,safeUrl(image.src));
+        img.alt=image.alt||project.title||'Project image';
+        img.loading='lazy';
+        gallery.append(img);
+      });
+      gallerySection.append(gallery);
+      article.append(gallerySection);
     }
-    if(project.note)section('Notes',project.note);
+    section('Notes',project.note);
 
     const actions=make('div','actions');
-    [[project.github,'View source code',false],...(project.extraLinks||[]).filter(link=>!/case study/i.test(link.label||'')).map(link=>[link.url,link.label,!!link.primary])].forEach(([url,label,primary])=>{
-      const href=safeUrl(url);if(!href)return;
-      const a=make('a','btn'+(primary?' primary':''),label||'Open link');PFMedia.setLink(a,href);
-      if(/^https?:|^firestore-media:/i.test(href)){a.target='_blank';a.rel='noopener noreferrer'}
-      actions.append(a);
+    const extraLinks=Array.isArray(project.extraLinks)?project.extraLinks.filter(link=>link&&typeof link==='object'):[];
+    [[project.github,'View source code',false],...extraLinks.filter(link=>!/case study/i.test(link.label||'')).map(link=>[link.url,link.label,!!link.primary])].forEach(([url,label,primary])=>{
+      const href=safeUrl(url);
+      if(!href)return;
+      const anchor=make('a','btn'+(primary?' primary':''),label||'Open link');
+      PFMedia.setLink(anchor,href);
+      if(/^https?:|^firestore-media:/i.test(href)){anchor.target='_blank';anchor.rel='noopener noreferrer'}
+      actions.append(anchor);
     });
-    const back=make('a','btn','Back to all projects');back.href='index.html#work';actions.append(back);
+    const back=make('a','btn','Back to all projects');
+    back.href='index.html#work';
+    actions.append(back);
     article.append(actions);
   }
 
-  render(defaults);
+  const bundledProject=defaultProjects.some(project=>project.id===projectKey||slug(project.title)===projectKey);
+  render(defaults,bundledProject?'':'Loading project from Firebase…');
+  let attempts=0;
+  let currentData=defaults;
   function listen(){
     if(window.FB&&window.FB.listenContent){
-      window.FB.listenContent(data=>render(data&&Object.keys(data).length?data:defaults),err=>{
-        console.error('Could not load project content from Firebase:',err);
-        $('notice').hidden=false;$('notice').textContent='Showing saved starter content. Firebase could not be reached.';
-      });
-    }else setTimeout(listen,100);
+      window.FB.listenContent(
+        data=>{
+          currentData=data&&Object.keys(data).length?data:defaults;
+          render(currentData);
+        },
+        error=>{
+          console.error('Could not load project content from Firebase:',error);
+          render(currentData,'Firebase could not be reached. Showing the last available project details.');
+        }
+      );
+      return;
+    }
+    attempts++;
+    if(attempts<200)setTimeout(listen,100);
+    else render(defaults,'Firebase did not initialize. Showing the bundled project details.');
   }
   listen();
 })();
