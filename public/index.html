@@ -48,7 +48,7 @@ h1{font-size:clamp(3.4rem,6.4vw,5.8rem)}
 h1 span{display:block;max-width:17ch;font-size:.62em;color:var(--cer-t);-webkit-text-stroke:0;white-space:normal;line-height:1.12;margin-top:.65rem;letter-spacing:-.02em}
 .hero p{margin:1.5rem 0 1.9rem;color:var(--mute);max-width:62ch;line-height:1.7}
 .hero-skills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}
-.hero-skills span{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:.28rem .85rem;font-size:.9rem;color:var(--mute)}
+.hero-skills span{max-width:100%;overflow-wrap:anywhere;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:.28rem .85rem;font-size:.9rem;color:var(--mute)}
 .btns{display:flex;gap:.8rem;flex-wrap:wrap}
 .btn{display:inline-block;padding:.85rem 1.4rem;border-radius:99px;text-decoration:none;font-weight:600;border:1px solid var(--line);transition:transform .2s,background .2s}
 .btn.p{background:var(--rose);border-color:var(--rose);color:#fff}.btn:hover{transform:translateY(-2px)}
@@ -97,7 +97,7 @@ h1 span{display:block;max-width:17ch;font-size:.62em;color:var(--cer-t);-webkit-
 .layer.in::before{transform:scaleX(1);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .layer>*{position:relative}.layer h3{font-size:1.75rem}.layer small{display:block;color:var(--mute);font:500 .92rem var(--b);letter-spacing:0;margin-top:.45rem;line-height:1.45}
 .chips{display:flex;flex-wrap:wrap;gap:.6rem;margin:0;padding:0;list-style:none;align-items:center;align-content:center}
-.chips li{list-style:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:1px solid var(--line);background:#0A0A0A;border-radius:99px;padding:.4rem 1rem;font-size:.9rem;font-weight:500;color:var(--text);line-height:1.3;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:border-color .2s,background .2s,transform .2s}
+.chips li{list-style:none;display:inline-flex;align-items:center;justify-content:center;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;border:1px solid var(--line);background:#0A0A0A;border-radius:99px;padding:.4rem 1rem;font-size:.9rem;font-weight:500;color:var(--text);line-height:1.3;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:border-color .2s,background .2s,transform .2s}
 .chips li:hover{border-color:var(--cer-t);background:#14141a;transform:translateY(-1px)}
 .curr-learn{margin-top:1.8rem;padding:1.2rem 1.8rem;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap}
 .curr-learn-label{font:600 .78rem var(--b);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
@@ -110,7 +110,7 @@ h1 span{display:block;max-width:17ch;font-size:.62em;color:var(--cer-t);-webkit-
 .big{font:800 clamp(2.8rem,6vw,4.4rem)/1 var(--d);letter-spacing:-.04em;color:var(--cer-t)}
 .big.r{color:var(--rose)}
 .proj .cap{color:var(--mute);font-size:.92rem;margin-top:.4rem}
-.proj h3{font-size:1.7rem;margin-bottom:.35rem}.proj .tools{color:var(--cer-t);font-size:.92rem;margin-bottom:.9rem}
+.proj h3{font-size:1.7rem;margin-bottom:.35rem;overflow-wrap:anywhere}.proj .tools{color:var(--cer-t);font-size:.92rem;margin-bottom:.9rem;overflow-wrap:anywhere}
 .sect-lbl{font-size:.76rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:1rem 0 .3rem}
 .biz-text{color:#C9C9D2;max-width:68ch;font-size:.97rem;line-height:1.6;margin-bottom:.2rem}
 .proj ul{padding-left:1.1rem;color:#C9C9D2;max-width:68ch}.proj li{margin:.35rem 0}
@@ -328,6 +328,7 @@ const merge=j=>{
     ['headline','summary','seoTitle','seoDescription','location','availableFor','aboutTitle','aboutLead','aboutBody','aboutRevision','focusSkills','highlights','resumeUrl'].forEach(key=>profile[key]=structuredClone(DEFAULT.profile[key]));
   }
   const legacy=(Number(j.contentRevision)||0)<DEFAULT.contentRevision||profileNeedsUpdate;
+  const projectsNeedUpdate=(Number(j.projectsRevision)||0)<(Number(DEFAULT.projectsRevision)||0);
   if(legacy)profile.resumeUrl=DEFAULT.profile.resumeUrl;
   const oldResume=j.resume||{};
   const resumeNeedsUpdate=(Number(oldResume.resumeRevision)||0)<DEFAULT.resume.resumeRevision;
@@ -371,7 +372,7 @@ const merge=j=>{
       caseStudySections:Array.isArray(q.caseStudySections)?q.caseStudySections:(base.caseStudySections||[])
     };
   }):structuredClone(DEFAULT.projects);
-  if(legacy){
+  if(legacy||projectsNeedUpdate){
     const ecommerce=projects.find(p=>p.id==='ecommerce-revenue-profitability-analytics'||(/e-?commerce/i.test(p.id+' '+p.title)&&/(revenue|profitability|sales|customer)/i.test(p.id+' '+p.title)));
     if(ecommerce){
       const base=DEFAULT.projects.find(p=>p.id==='ecommerce-revenue-profitability-analytics');
@@ -380,17 +381,53 @@ const merge=j=>{
       ecommerce.cap=base.cap;
       ecommerce.points=[...new Set([...base.points,...(Array.isArray(ecommerce.points)?ecommerce.points:[])])];
     }
-    DEFAULT.projects.filter(p=>p.id==='financial-transaction-intelligence-revenue-assurance'||p.id==='finance-customer-churn-retention-analytics').forEach(base=>{
-      if(!projects.some(p=>p.id===base.id||p.title===base.title))projects.unshift(structuredClone(base));
+    DEFAULT.projects.forEach(base=>{
+      if(!projects.some(p=>p.id===base.id||p.title===base.title))projects.push(structuredClone(base));
     });
     const financial=projects.find(p=>p.id==='financial-transaction-intelligence-revenue-assurance');
     const churn=projects.find(p=>p.id==='finance-customer-churn-retention-analytics');
     if(financial&&churn)projects.splice(0,projects.length,financial,churn,...projects.filter(p=>p!==financial&&p!==churn));
   }
+  const oldChurn=projects.find(p=>p.id==='customer-churn-analysis');
+  const churn=projects.find(p=>p.id==='finance-customer-churn-retention-analytics');
+  const churnBase=DEFAULT.projects.find(p=>p.id==='finance-customer-churn-retention-analytics');
+  if(churnBase&&(projectsNeedUpdate||oldChurn)){
+    const target=churn||structuredClone(churnBase);
+    if(!churn)projects.push(target);
+    const imageRows=[...(churnBase.images||[]),...(target.images||[]),...(oldChurn&&oldChurn.images||[])];
+    const imageSources=new Set();
+    target.images=imageRows.filter(image=>{
+      if(!image||typeof image!=='object'||!image.src||imageSources.has(image.src))return false;
+      imageSources.add(image.src);return true;
+    });
+    if(projectsNeedUpdate){
+      ['title','tools','big','pre','suf','dec','ring','cap','summary','businessProblem','questions','kpis','finding','businessValue','caseStudySections','note']
+        .forEach(key=>{if(churnBase[key]!==undefined)target[key]=structuredClone(churnBase[key])});
+      target.points=structuredClone(churnBase.points||[]);
+    }
+    if(oldChurn){
+      if(!target.github)target.github=oldChurn.github||'';
+      const linkRows=[...(churnBase.extraLinks||[]),...(target.extraLinks||[]),...(oldChurn.extraLinks||[])];
+      const seenLinks=new Set();let hasCaseStudy=false;
+      target.extraLinks=linkRows.filter(link=>{
+        if(!link||typeof link!=='object'||!link.url)return false;
+        if(/case study/i.test(link.label||'')){
+          if(hasCaseStudy)return false;
+          hasCaseStudy=true;
+          if(/customer-churn-analysis/i.test(link.url))link.url='case-study.html?id=finance-customer-churn-retention-analytics';
+        }
+        if(seenLinks.has(link.url))return false;
+        seenLinks.add(link.url);return true;
+      });
+      const oldIndex=projects.indexOf(oldChurn);
+      if(oldIndex>=0)projects.splice(oldIndex,1);
+    }
+  }
   return {
     ...DEFAULT,
     ...j,
     contentRevision:DEFAULT.contentRevision,
+    projectsRevision:DEFAULT.projectsRevision,
     profile,
     resume,
     experience:legacy?structuredClone(DEFAULT.experience):(Array.isArray(j.experience)?j.experience:DEFAULT.experience),

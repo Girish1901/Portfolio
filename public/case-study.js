@@ -11,7 +11,8 @@
     return value.trim();
   };
   const slug=value=>String(value||'project').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
-  const projectKey=new URLSearchParams(location.search).get('id')||'';
+  const params=new URLSearchParams(location.search);
+  const projectKey=(params.get('id')||params.get('projectId')||params.get('project')||params.get('slug')||'').trim();
   const defaults=window.PF_DEFAULT_CONTENT||{profile:{name:'Portfolio'},texts:{},projects:[]};
   const defaultProjects=Array.isArray(defaults.projects)?defaults.projects:[];
   const resumeProjectIds=['financial-transaction-intelligence-revenue-assurance','finance-customer-churn-retention-analytics'];
@@ -20,7 +21,9 @@
     if(!data||typeof data!=='object'||!Object.keys(data).length)return defaults;
     const profileNeedsUpdate=(Number(data.profile&&data.profile.aboutRevision)||0)<(Number(defaults.profile&&defaults.profile.aboutRevision)||0);
     const legacy=(Number(data.contentRevision)||0)<(Number(defaults.contentRevision)||0)||profileNeedsUpdate;
+    const projectsNeedUpdate=(Number(data.projectsRevision)||0)<(Number(defaults.projectsRevision)||0);
     const profile={...defaults.profile,...(data.profile||{})};
+    if(profileNeedsUpdate&&defaults.profile&&defaults.profile.location)profile.location=defaults.profile.location;
     const texts={...defaults.texts,...(data.texts||{})};
     if(legacy){
       ['allProjectsLabel','workTitle'].forEach(key=>{
@@ -37,7 +40,7 @@
       });
       return project;
     });
-    if(legacy){
+    if(legacy||projectsNeedUpdate){
       const ecommerce=projects.find(project=>
         project.id==='ecommerce-revenue-profitability-analytics'||
         (/e-?commerce/i.test(project.id+' '+project.title)&&/(revenue|profitability|sales|customer)/i.test(project.id+' '+project.title))
@@ -51,14 +54,51 @@
           ecommerce.points=[...new Set([...(base.points||[]),...(Array.isArray(ecommerce.points)?ecommerce.points:[])])];
         }
       }
-      resumeProjectIds.forEach(id=>{
-        const base=defaultProjects.find(project=>project.id===id);
-        if(base&&!projects.some(project=>project.id===id))projects.unshift(structuredClone(base));
+      defaultProjects.forEach(base=>{
+        if(!projects.some(project=>project.id===base.id||project.title===base.title))projects.push(structuredClone(base));
       });
-      const resumeProjects=resumeProjectIds.map(id=>projects.find(project=>project.id===id)).filter(Boolean);
-      return {...defaults,...data,profile,texts,projects:[...resumeProjects,...projects.filter(project=>!resumeProjectIds.includes(project.id))]};
     }
-    return {...defaults,...data,profile,texts,projects};
+    const oldChurn=projects.find(project=>project.id==='customer-churn-analysis');
+    const churn=projects.find(project=>project.id==='finance-customer-churn-retention-analytics');
+    const churnBase=defaultProjects.find(project=>project.id==='finance-customer-churn-retention-analytics');
+    if(churnBase&&(projectsNeedUpdate||oldChurn)){
+      const target=churn||structuredClone(churnBase);
+      if(!churn)projects.push(target);
+      const imageRows=[...(churnBase.images||[]),...(target.images||[]),...(oldChurn&&oldChurn.images||[])];
+      const imageSources=new Set();
+      target.images=imageRows.filter(image=>{
+        if(!image||typeof image!=='object'||!image.src||imageSources.has(image.src))return false;
+        imageSources.add(image.src);return true;
+      });
+      if(projectsNeedUpdate){
+        ['title','tools','big','pre','suf','dec','ring','cap','summary','businessProblem','questions','kpis','finding','businessValue','caseStudySections','note']
+          .forEach(key=>{if(churnBase[key]!==undefined)target[key]=structuredClone(churnBase[key])});
+        target.points=structuredClone(churnBase.points||[]);
+      }else if(oldChurn){
+        target.points=[...new Set([...(Array.isArray(target.points)?target.points:[]),...(Array.isArray(oldChurn.points)?oldChurn.points:[])])];
+        target.questions=[...new Set([...(Array.isArray(target.questions)?target.questions:[]),...(Array.isArray(oldChurn.questions)?oldChurn.questions:[])])];
+      }
+      if(oldChurn){
+        if(!target.github)target.github=oldChurn.github||'';
+        const linkRows=[...(churnBase.extraLinks||[]),...(target.extraLinks||[]),...(oldChurn.extraLinks||[])];
+        const seenLinks=new Set();let hasCaseStudy=false;
+        target.extraLinks=linkRows.filter(link=>{
+          if(!link||typeof link!=='object'||!link.url)return false;
+          if(/case study/i.test(link.label||'')){
+            if(hasCaseStudy)return false;
+            hasCaseStudy=true;
+            if(/customer-churn-analysis/i.test(link.url))link.url='case-study.html?id=finance-customer-churn-retention-analytics';
+          }
+          if(seenLinks.has(link.url))return false;
+          seenLinks.add(link.url);return true;
+        });
+        const oldIndex=projects.indexOf(oldChurn);
+        if(oldIndex>=0)projects.splice(oldIndex,1);
+      }
+    }
+    const resumeProjects=resumeProjectIds.map(id=>projects.find(project=>project.id===id)).filter(Boolean);
+    const orderedProjects=legacy||projectsNeedUpdate?[...resumeProjects,...projects.filter(project=>!resumeProjectIds.includes(project.id))]:projects;
+    return {...defaults,...data,profile,texts,projectsRevision:defaults.projectsRevision,projects:orderedProjects};
   }
 
   function render(data,noticeMessage=''){
@@ -66,15 +106,39 @@
     const profile={...defaults.profile,...(content.profile||{})};
     const texts={...defaults.texts,...(content.texts||{})};
     const projects=Array.isArray(content.projects)?content.projects:[];
-    const project=projects.find(item=>item.id===projectKey)||projects.find(item=>slug(item.title)===projectKey);
+    const requestedKey=projectKey.toLowerCase()==='customer-churn-analysis'?'finance-customer-churn-retention-analytics':projectKey;
+    const lookupKey=slug(requestedKey);
+    const project=projects.find(item=>String(item.id||'').toLowerCase()===requestedKey.toLowerCase())||
+      projects.find(item=>slug(item.id)===lookupKey||slug(item.title)===lookupKey);
     $('brand').textContent=profile.name||'Portfolio';
     $('backLink').textContent='← '+(texts.allProjectsLabel||texts.workTitle||'All projects');
     $('footer').textContent='© '+new Date().getFullYear()+' '+(profile.name||'Portfolio')+(profile.location?' · '+profile.location:'');
     const article=$('project'),notice=$('notice');
     if(!project){
-      article.hidden=true;
       notice.hidden=false;
-      notice.textContent=noticeMessage||'This project is unavailable. It may have been removed.';
+      notice.textContent=noticeMessage||'Choose a project to view its case study.';
+      if(noticeMessage.startsWith('Loading project')){
+        article.hidden=true;
+        return;
+      }
+      article.replaceChildren();
+      article.hidden=false;
+      article.append(make('p','eyebrow','Project library'),make('h1','','Choose a project'));
+      const available=projects.filter(item=>item&&item.caseStudyEnabled!==false);
+      if(available.length){
+        const list=make('div','project-index');
+        available.forEach(item=>{
+          const id=String(item.id||slug(item.title));
+          const link=make('a','project-index-card');
+          link.href='case-study.html?id='+encodeURIComponent(id);
+          link.append(make('strong','',item.title||'Project'));
+          if(item.tools)link.append(make('span','',item.tools));
+          list.append(link);
+        });
+        article.append(list);
+      }else{
+        article.append(make('p','intro','No projects are available yet. Return to the portfolio to browse the saved work.'));
+      }
       return;
     }
     article.replaceChildren();
@@ -191,7 +255,9 @@
     article.append(actions);
   }
 
-  const bundledProject=defaultProjects.some(project=>project.id===projectKey||slug(project.title)===projectKey);
+  const requestedKey=projectKey.toLowerCase()==='customer-churn-analysis'?'finance-customer-churn-retention-analytics':projectKey;
+  const lookupKey=slug(requestedKey);
+  const bundledProject=defaultProjects.some(project=>String(project.id||'').toLowerCase()===requestedKey.toLowerCase()||slug(project.id)===lookupKey||slug(project.title)===lookupKey);
   render(defaults,bundledProject?'':'Loading project from Firebase…');
   let attempts=0;
   let currentData=defaults;
