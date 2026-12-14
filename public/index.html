@@ -302,10 +302,16 @@ let C=structuredClone(DEFAULT);
 /* Firestore overrides starter content while keeping legacy documents compatible. */
 const merge=j=>{
   if(!j||typeof j!=='object'||!Object.keys(j).length) return DEFAULT;
+  const profile={...DEFAULT.profile,...(j.profile||{})};
+  if((Number(j.profile&&j.profile.aboutRevision)||0)<DEFAULT.profile.aboutRevision){
+    profile.aboutLead=DEFAULT.profile.aboutLead;
+    profile.aboutBody=DEFAULT.profile.aboutBody;
+    profile.aboutRevision=DEFAULT.profile.aboutRevision;
+  }
   return {
     ...DEFAULT,
     ...j,
-    profile:{...DEFAULT.profile,...(j.profile||{})},
+    profile,
     resume:{...DEFAULT.resume,...(j.resume||{}),
       education:Array.isArray(j.resume&&j.resume.education)?j.resume.education:DEFAULT.resume.education,
       certifications:Array.isArray(j.resume&&j.resume.certifications)?j.resume.certifications:DEFAULT.resume.certifications
