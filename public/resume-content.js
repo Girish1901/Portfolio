@@ -2,6 +2,7 @@
 (() => {
   const content=window.PF_DEFAULT_CONTENT;
   content.contentRevision=4;
+  content.projectsRevision=3;
   Object.assign(content.profile,{
     seoTitle:'Girish T | Data Engineer Portfolio',
     seoDescription:'Data engineering portfolio by Girish T: Microsoft Fabric, PySpark, SQL, ETL pipelines, Lakehouse architecture, and Power BI.',
@@ -120,37 +121,51 @@
   const churnProject={
     id:'finance-customer-churn-retention-analytics',
     title:'Finance Customer Churn & Retention Analytics (Prototype)',
-    tools:'Microsoft Fabric · OneLake · PySpark · Spark SQL · SQL Server · Power BI',
-    big:5,pre:'',suf:'',dec:0,cap:'customer signals engineered for a churn analytics prototype',
-    businessProblem:'Customer, account, loan and payment data comes from multiple sources. A reusable pipeline and analytical model can prepare these records for churn and retention analysis.',
+    tools:'Microsoft Fabric · OneLake · Fabric Data Factory · PySpark · Spark SQL · SQL Server · Power BI · DAX',
+    big:20.37,pre:'',suf:'%',dec:2,ring:true,cap:'churn in the 10,000-customer bank dataset used for the dashboard analysis',
+    summary:'A combined churn dashboard analysis and Microsoft Fabric retention prototype: validate customer signals, prepare multi-source finance data in OneLake, and model it for segmentation and reporting.',
+    businessProblem:'Finance teams need a dependable way to compare customer activity, identify churn patterns, and prepare customer, account, loan, and payment data for retention analysis. This case study combines the existing 10,000-customer bank churn dashboard with the résumé project’s Fabric data-engineering prototype.',
     points:[
-      'Ingested SQL Server and flat-file customer, account, loan and payment data into OneLake through parameterized, incremental pipelines.',
-      'Engineered churn features including transaction frequency, average balance, payment delays, product utilization and tenure.',
-      'Designed a star schema with customer transaction, account activity, payment and engagement fact tables.',
-      'Built DAX measures for churn rate, dynamic segmentation, customer ranking and period-over-period comparison.'
+      'Validated the 10,000-customer dashboard dataset for missing values, duplicate customer IDs, plausible ranges, and valid categorical and binary fields.',
+      'Built dashboard views of churn by geography, activity status, age group, and product count, with DAX measures and interactive filters.',
+      'Designed parameterized, incremental Fabric pipelines to bring SQL Server and flat-file customer, account, loan, and payment data into OneLake.',
+      'Engineered five retention signals: transaction frequency, average balance, payment delays, product utilization, and tenure.',
+      'Designed a star schema with customer transaction, account activity, payment, and engagement fact tables.',
+      'Added DAX measures for churn rate, dynamic segmentation, customer ranking, and period-over-period comparison.'
     ],
     questions:[
-      'How do transaction frequency, payment delays and tenure relate to churn segments?',
-      'How can customer activity be compared across accounts, payments and engagement?',
-      'How do churn measures change across reporting periods?',
-      'Which customer segments should be explored further for retention analysis?'
+      'Which customer segments show higher churn in the dashboard dataset?',
+      'How do transaction frequency, payment delays, balance, product use, and tenure support retention segmentation?',
+      'How can customer, account, loan, and payment activity be compared in one analytical model?',
+      'How do churn measures and customer rankings change over time?'
     ],
-    kpis:[{kv:'5',kl:'Churn features engineered'},{kv:'4',kl:'Analytical fact tables'}],
-    finding:'The prototype combines customer, account, loan and payment data in OneLake and prepares five customer activity signals for segmentation and period comparisons.',
-    businessValue:'The model gives analysts a consistent base for exploring customer activity and retention patterns across products and time.',
-    images:[],
+    kpis:[
+      {kv:'20.37%',kl:'Churn in dashboard dataset'},
+      {kv:'10,000',kl:'Bank customers analyzed'},
+      {kv:'5',kl:'Retention features engineered'},
+      {kv:'4',kl:'Analytics fact tables'}
+    ],
+    finding:'In the dashboard’s public bank dataset, 2,037 of 10,000 customers exited (20.37%). Germany showed a 32.4% churn rate, compared with about 16% in France and Spain. These figures describe that sample dashboard dataset; they are not measured results from the Fabric prototype.',
+    businessValue:'The dashboard makes customer churn patterns easy to inspect, while the Fabric prototype lays out a repeatable path for combining finance sources and preparing richer retention features. Together they show the analysis and data-engineering work without treating sample-dataset findings as production outcomes.',
+    images:[
+      {src:'img/churn1.jpg',alt:'Customer churn dashboard overview for the 10,000-customer bank dataset'},
+      {src:'img/churn2.jpg',alt:'Customer churn rate by geography'},
+      {src:'img/churn3.jpg',alt:'Customer churn by number of bank products'}
+    ],
     github:'',
     extraLinks:[{label:'View Full Case Study',url:'case-study.html?id=finance-customer-churn-retention-analytics',primary:true}],
     caseStudySections:[
-      {heading:'Data Sources',body:'SQL Server and flat-file inputs provide customer, account, loan and payment records for the prototype.',bullets:['Load source data to OneLake with parameterized pipelines.','Use incremental processing to refresh changed records.']},
-      {heading:'Feature Engineering',body:'PySpark and Spark SQL prepare customer activity signals for churn and retention analysis.',bullets:['Transaction frequency','Average balance','Payment delays','Product utilization','Tenure']},
-      {heading:'Analytical Model',body:'The star schema separates customer activity into facts that support filtering and comparison.',bullets:['Customer transaction fact','Account activity fact','Payment fact','Engagement fact']},
-      {heading:'Measures',body:'Power BI measures support churn rate, dynamic segmentation, ranking and period-over-period comparison.',bullets:['Churn rate','Dynamic customer segmentation','Customer ranking','Period-over-period comparison']}
+      {heading:'Scope and datasets',body:'This combined case study contains two related pieces of work. The dashboard screenshots and the 20.37% churn result come from a public, simulated bank dataset with 10,000 customers. The résumé project is a Fabric prototype for ingesting SQL Server and flat-file customer, account, loan, and payment data into OneLake. The dashboard statistics are not pipeline-performance results.',bullets:['Dashboard dataset: 10,000 bank customers and 2,037 exits.','Fabric prototype sources: SQL Server and flat files covering customer, account, loan, and payment data.']},
+      {heading:'Dashboard data quality and analysis',body:'Before reporting, the bank dataset was checked for nulls, duplicate customer IDs, plausible credit-score and age ranges, expected product counts, valid geography values, and valid binary fields.',bullets:['Churn was compared across geography, activity status, age group, and product count.','The sample showed 32.4% churn in Germany and about 16% in France and Spain.','The data is a point-in-time simulated dataset, so these patterns are descriptive and do not establish why customers left.']},
+      {heading:'Fabric ingestion and feature engineering',body:'The prototype uses parameterized, incremental pipelines to land multi-source finance records in OneLake, then prepares customer-level signals with PySpark and Spark SQL.',bullets:['Transaction frequency','Average balance','Payment delays','Product utilization','Tenure']},
+      {heading:'Analytical model',body:'A star schema separates customer activity into four facts so account, payment, transaction, and engagement signals can be explored together.',bullets:['Customer transaction fact','Account activity fact','Payment fact','Engagement fact']},
+      {heading:'Measures and reporting',body:'The dashboard and prototype reporting layer support consistent comparison across customer segments and reporting periods.',bullets:['Churn rate','Dynamic customer segmentation','Customer ranking','Period-over-period comparison']},
+      {heading:'Limitations',body:'The dashboard figures describe the public simulated bank dataset only. They should not be presented as results from the Fabric prototype or as causal evidence. The Fabric work is a prototype design and feature-engineering project; the résumé does not report production churn outcomes for it.',bullets:['No predictive model was built for the dashboard analysis.','The sample data does not explain why individual customers exited.']}
     ],
-    note:'Prototype'
+    note:'Prototype · The dashboard metrics are from the separate 10,000-customer sample dataset shown in the project images.'
   };
   const projects=Array.isArray(content.projects)?content.projects:[];
-  content.projects=[financialProject,churnProject,...projects.filter(p=>p.id!==financialProject.id&&p.id!==churnProject.id)];
+  content.projects=[financialProject,churnProject,...projects.filter(p=>p.id!==financialProject.id&&p.id!==churnProject.id&&p.id!=='customer-churn-analysis')];
   const ecommerce=content.projects.find(p=>p.id==='ecommerce-revenue-profitability-analytics');
   if(ecommerce){
     ecommerce.title='E-commerce Sales & Customer Analytics';
