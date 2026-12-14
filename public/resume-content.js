@@ -2,7 +2,7 @@
 (() => {
   const content=window.PF_DEFAULT_CONTENT;
   content.contentRevision=4;
-  content.projectsRevision=3;
+  content.projectsRevision=4;
   Object.assign(content.profile,{
     seoTitle:'Girish T | Data Engineer Portfolio',
     seoDescription:'Data engineering portfolio by Girish T: Microsoft Fabric, PySpark, SQL, ETL pipelines, Lakehouse architecture, and Power BI.',
@@ -164,8 +164,53 @@
     ],
     note:'Prototype · The dashboard metrics are from the separate 10,000-customer sample dataset shown in the project images.'
   };
+  const lakehouseProject={
+    id:'enterprise-lakehouse-bi-solution',
+    title:'Enterprise Lakehouse & BI Solution',
+    tools:'Microsoft Fabric · Fabric Data Factory · PySpark · Delta Lake · SQL · Power BI',
+    big:4,pre:'',suf:'',dec:0,cap:'business domains flowing through Bronze, Silver and Gold lakehouse layers',
+    summary:'A Microsoft Fabric data platform organized around metadata-driven full and incremental ingestion, reusable PySpark transformations, and domain-focused Gold models for Finance, Human Resources, Sales, and Supply Chain.',
+    businessProblem:'Business data across Finance, Human Resources, Sales, and Supply Chain needs consistent ingestion, quality checks, and analytical models. This project structures the work as a Microsoft Fabric medallion lakehouse with metadata-driven pipelines and shared notebook helpers.',
+    points:[
+      'Created full-load and incremental Fabric Data Factory pipeline exports driven by table metadata, with per-table iteration and source-type compatibility checks.',
+      'Designed direct-copy and generated-query ingestion paths into Bronze, with watermark updates and audit or failure activities in the incremental orchestration.',
+      'Built reusable PySpark notebook helpers for string cleanup, null and key diagnostics, relationship checks, domain rules, load dates, and SHA-256 row hashes.',
+      'Prepared Silver Delta tables for four domains and used key-based Delta MERGE logic to insert new rows and update changed rows when hashes differ.',
+      'Created Gold-layer facts and dimensions for downstream SQL analysis and Power BI consumption.'
+    ],
+    questions:[
+      'How can table metadata drive repeatable full and incremental ingestion?',
+      'How can shared transformation and quality diagnostics stay consistent across business domains?',
+      'How can incremental Silver loads identify new and changed rows with watermarks and row hashes?',
+      'How should domain-level Gold tables be organized for business reporting?'
+    ],
+    kpis:[
+      {kv:'4',kl:'Business domains'},
+      {kv:'3',kl:'Medallion layers'},
+      {kv:'2',kl:'Load patterns'}
+    ],
+    finding:'The repository contains full-load and incremental pipeline exports, domain notebook source for Finance, Human Resources, Sales, and Supply Chain, and Gold fact and dimension models. The supplied source datasets and successful-run evidence are not included.',
+    businessValue:'The shared pattern makes ingestion, transformation, and reporting structures easier to review and extend across domains. Incremental Delta processing is designed to merge new or changed records into Silver before Gold tables are prepared for analytics.',
+    images:[
+      {src:'img/fabric-lakehouses.png',alt:'Microsoft Fabric workspace showing Bronze, Silver, and Gold lakehouses'},
+      {src:'img/fabric-full-load.png',alt:'Full-load Fabric pipeline diagram with metadata lookup, table iteration, notebooks, and audit activities'},
+      {src:'img/fabric-incremental-load.png',alt:'Incremental Fabric pipeline diagram with watermark-driven ingestion, notebooks, and audit activities'},
+      {src:'img/fabric-workspace-organization.png',alt:'Fabric workspace organization for Dataflows, warehouses, lakehouses, notebooks, and pipelines'}
+    ],
+    github:'https://github.com/Girish1901/Enterprise-Lakehouse-BI-Solution',
+    extraLinks:[{label:'View Full Case Study',url:'case-study.html?id=enterprise-lakehouse-bi-solution',primary:true}],
+    dataset:'Finance · Human Resources · Sales · Supply Chain',
+    caseStudySections:[
+      {heading:'Platform architecture',body:'The solution follows a Bronze → Silver → Gold pattern in Microsoft Fabric. Table and watermark metadata drive pipeline orchestration, while domain notebooks prepare data for analytics across Finance, Human Resources, Sales, and Supply Chain.',bullets:['Bronze preserves source tables and ingestion metadata.','Silver notebooks standardize and validate domain tables.','Gold notebooks create reporting facts and dimensions.']},
+      {heading:'Full and incremental ingestion',body:'The supplied Fabric Data Factory exports use metadata lookups and ForEach activities to process tables. Source-type checks select direct-copy or generated-query paths. The incremental flow also includes watermark updates, audit scripts, failure activities, and notification scaffolding.',bullets:['Two pipeline patterns: full load and incremental load.','Pipeline references and notification details are sanitized and must be configured in the target workspace.']},
+      {heading:'Silver transformations and quality checks',body:'Reusable PySpark helpers trim strings, report nulls, check primary and foreign keys, apply domain-specific range, value, and date checks, and add load dates and SHA-256 row hashes. Incremental Silver writes use Delta MERGE on configured keys and update matched rows when hashes differ.',bullets:['Duplicate-key removal is separate from the diagnostic checks.','The validation helpers report invalid rows but do not consistently stop the pipeline; they are not fail-fast quality gates.']},
+      {heading:'Gold models for BI',body:'Domain Gold notebooks build facts and dimensions for downstream analytics. Examples in the repository include FactSales, FactPurchase, FactInventory, FactRevenue, and FactCompensation, alongside supporting dimensions.',bullets:['Gold tables are prepared for SQL analysis and Power BI consumption.','No Power BI report or measured business outcome is claimed in this case study.']},
+      {heading:'Repository scope and setup',body:'The repository includes pipeline JSON exports, domain notebooks, architecture diagrams, and implementation notes. It does not include source databases, connection credentials, sample datasets, or successful pipeline-run evidence. Fabric workspace, artifact, connection, metadata, and watermark references need to be rebound before deployment.',bullets:['Pipeline exports contain sanitized Fabric identifiers.','The supplied diagrams describe architecture and orchestration; they are not proof of a successful run.']}
+    ],
+    note:'Fabric pipeline exports require workspace and connection configuration. Quality checks in the supplied notebooks are diagnostic, not fail-fast.'
+  };
   const projects=Array.isArray(content.projects)?content.projects:[];
-  content.projects=[financialProject,churnProject,...projects.filter(p=>p.id!==financialProject.id&&p.id!==churnProject.id&&p.id!=='customer-churn-analysis')];
+  content.projects=[financialProject,churnProject,lakehouseProject,...projects.filter(p=>p.id!==financialProject.id&&p.id!==churnProject.id&&p.id!==lakehouseProject.id&&p.id!=='customer-churn-analysis')];
   const ecommerce=content.projects.find(p=>p.id==='ecommerce-revenue-profitability-analytics');
   if(ecommerce){
     ecommerce.title='E-commerce Sales & Customer Analytics';

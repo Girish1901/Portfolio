@@ -396,9 +396,9 @@ const merge=j=>{
     DEFAULT.projects.forEach(base=>{
       if(!projects.some(p=>p.id===base.id||p.title===base.title))projects.push(structuredClone(base));
     });
-    const financial=projects.find(p=>p.id==='financial-transaction-intelligence-revenue-assurance');
-    const churn=projects.find(p=>p.id==='finance-customer-churn-retention-analytics');
-    if(financial&&churn)projects.splice(0,projects.length,financial,churn,...projects.filter(p=>p!==financial&&p!==churn));
+    const featuredIds=['financial-transaction-intelligence-revenue-assurance','finance-customer-churn-retention-analytics','enterprise-lakehouse-bi-solution'];
+    const featured=featuredIds.map(id=>projects.find(p=>p.id===id)).filter(Boolean);
+    projects.splice(0,projects.length,...featured,...projects.filter(p=>!featured.includes(p)));
   }
   const oldChurn=projects.find(p=>p.id==='customer-churn-analysis');
   const churn=projects.find(p=>p.id==='finance-customer-churn-retention-analytics');

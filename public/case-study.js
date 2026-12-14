@@ -15,7 +15,7 @@
   const projectKey=(params.get('id')||params.get('projectId')||params.get('project')||params.get('slug')||'').trim();
   const defaults=window.PF_DEFAULT_CONTENT||{profile:{name:'Portfolio'},texts:{},projects:[]};
   const defaultProjects=Array.isArray(defaults.projects)?defaults.projects:[];
-  const resumeProjectIds=['financial-transaction-intelligence-revenue-assurance','finance-customer-churn-retention-analytics'];
+  const resumeProjectIds=['financial-transaction-intelligence-revenue-assurance','finance-customer-churn-retention-analytics','enterprise-lakehouse-bi-solution'];
 
   function mergeContent(data){
     if(!data||typeof data!=='object'||!Object.keys(data).length)return defaults;
