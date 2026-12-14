@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -8,7 +8,7 @@
 <meta property="og:title" content="Girish T &#8211; Data Analyst">
 <meta property="og:description" content="SQL, Python, and Power BI projects by Girish T, Bangalore.">
 <meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📊%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3EðŸ“Š%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
@@ -130,6 +130,10 @@ dialog button{background:var(--panel);color:var(--text);border:1px solid var(--l
 #ctL{white-space:pre-line}
 .links{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:2rem}
 footer{border-top:1px solid var(--line);padding:1.6rem 0;color:var(--mute);font-size:.9rem}
+footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+#adminToggle{font:inherit;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:99px;padding:.35rem .8rem;cursor:pointer}
+#adminToggle:hover{color:var(--text);border-color:var(--cer-t)}
+.custom-section-image{display:block;max-width:min(100%,900px);max-height:560px;object-fit:cover;border-radius:16px;border:1px solid var(--line);margin-top:1rem}
 @media(max-width:860px){
   .hero .wrap{grid-template-columns:minmax(0,1fr);gap:2rem}
   .about-grid{grid-template-columns:1fr;gap:2.2rem}
@@ -184,51 +188,45 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0;color:var(--mute);font-
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top" id="logo"></a>
-  <ul><li><a href="#about">About</a></li><li id="nS"><a href="#stack">Stack</a></li><li id="nW"><a href="#work">Projects</a></li><li><a href="#contact">Contact</a></li></ul>
-  <div id="pulse" role="status"><i></i><span>Checking pipeline&hellip;</span></div>
+  <ul id="navLinks"></ul>
+  <div id="pulse" role="status"><i></i><span>Loading portfolio&hellip;</span></div>
 </div></nav>
 
 <header class="hero" id="top"><div class="wrap">
   <div>
     <div class="profile-pill">
       <img id="pillAvatar" src="img/profile.jpg" alt="Girish T">
-      <span class="status-text"><i class="live-dot"></i> <strong>Girish T</strong> &middot; Available for Data Analyst Roles &middot; Bangalore</span>
+      <span class="status-text"><i class="live-dot"></i> <strong id="badgeName"></strong><span id="badgeMeta"></span></span>
     </div>
     <h1 id="h1"></h1>
     <p id="sum"></p>
     <div class="btns">
-      <a class="btn p" href="#work">Explore My Projects</a>
+      <a class="btn p" id="heroProjects" href="#work">Explore My Projects</a>
       <a class="btn" id="heroResume" href="Girish_T_Resume.pdf" target="_blank" rel="noopener">View Resume</a>
     </div>
-    <div class="hero-skills" aria-label="Core skills">
-      <span>SQL</span><span>Python</span><span>Power BI</span><span>DAX</span><span>Data Analysis</span>
-    </div>
+    <div class="hero-skills" id="heroSkills" aria-label="Core skills"></div>
   </div>
   <div class="viz">
     <svg id="viz" viewBox="0 0 600 380" role="img" aria-label="Scattered dots sorting into a bar chart, showing raw data becoming a finished report"></svg>
-    <div class="stages" aria-hidden="true"><span>Bronze: raw</span><span>Silver: clean</span><span>Gold: insight</span></div>
+    <div class="stages" id="skillStages" aria-hidden="true"></div>
   </div>
 </div></header>
 
 <section id="about" class="about"><div class="wrap">
-  <h2>About Me</h2>
+  <h2 id="aboutTitle">About Me</h2>
   <div class="about-grid">
     <div class="about-photo-wrap">
       <div class="photo-frame">
         <img id="aboutAvatar" src="img/profile.jpg" alt="Girish T">
         <div class="photo-badge">
-          <span class="live-dot"></span> Available for Analyst Roles
+          <span class="live-dot"></span><span id="aboutStatus"></span>
         </div>
       </div>
     </div>
     <div class="about-text">
-      <p class="about-lead">Data Analyst with a Bachelor of Engineering in Computer Science and Data Science and project experience in SQL, Power BI, DAX, and Python, skilled in data extraction, data cleaning, data validation, KPI development, and dashboard reporting.</p>
-      <p class="about-body">Analyzed sales, customer, and transaction datasets of up to 367K+ records, building SQL analytical datasets with CTEs, joins, and window functions and interactive Power BI dashboards. Strong foundation in data modelling, star schema design, exploratory data analysis, customer and sales analytics, and Agile/Scrum, with a focus on turning data into actionable business insights.</p>
-      <div class="about-highlights">
-        <div class="ah-item"><span class="ah-val">367K+</span><span class="ah-lbl">Max Records Analyzed</span></div>
-        <div class="ah-item"><span class="ah-val">B.E. CS &amp; DS</span><span class="ah-lbl">2022 &ndash; 2026</span></div>
-        <div class="ah-item"><span class="ah-val">Bangalore</span><span class="ah-lbl">Karnataka, India</span></div>
-      </div>
+      <p class="about-lead" id="aboutLead"></p>
+      <p class="about-body" id="aboutBody"></p>
+      <div class="about-highlights" id="aboutHighlights"></div>
     </div>
   </div>
 </div></section>
@@ -239,21 +237,18 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0;color:var(--mute);font-
 <section class="contact" id="contact"><div class="wrap"><h2 id="ctT"></h2><p class="lede" id="ctL"></p><div class="links" id="links"></div></div></section>
 
 <dialog id="lb" aria-label="Dashboard preview"><div class="bar"><button class="pv">Previous</button><span class="t"></span><button class="nx">Next</button><button class="cl">Close</button></div><img alt=""></dialog>
-<footer><div class="wrap"><span id="sig"></span></div></footer>
+<footer><div class="wrap"><span id="sig"></span><button type="button" id="adminToggle" aria-label="Open portfolio editor">Edit portfolio</button></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="default-content.js"></script>
+<script src="legacy-case-content.js"></script>
 <script>
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(window.Lenis&&!still){const l=new Lenis({lerp:.09});(function r(t){l.raf(t);requestAnimationFrame(r)})(0);
   document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();l.scrollTo(t,{offset:-64})}}))}
 const pulse=document.getElementById('pulse');
-fetch('/health',{cache:'no-store'}).then(r=>r.json()).then(j=>{
-  const m=Math.floor(j.uptime_seconds/60);
-  pulse.className='ok';pulse.lastChild.textContent='Pipeline healthy \u00b7 up '+(m>=60?Math.floor(m/60)+'h':m+'m');
-}).catch(()=>{pulse.className='bad';pulse.lastChild.textContent='Health check offline'});
-
-/* Hero animation — Bronze (scatter) -> Silver (grid) -> Gold (bars) */
+/* Hero animation â€” Bronze (scatter) -> Silver (grid) -> Gold (bars) */
 (function(){
   const svg=document.getElementById('viz'),NS='http://www.w3.org/2000/svg',C=24,R=10,W=600,H=380,gx=W/C,gy=H/R;
   const hs=[3,4,3,5,4,6,5,5,7,6,8,7,6,8,7,8,9,8,9,8,9,9,8,10],all=[],lit=[],dim=[];
@@ -274,68 +269,11 @@ fetch('/health',{cache:'no-store'}).then(r=>r.json()).then(j=>{
 })();
 
 /* ---- Content defaults ---- */
-const DEFAULT={
-profile:{name:'Girish T',headline:'Turning raw data into business decisions.',summary:'Data Analyst with a Bachelor of Engineering in Computer Science and Data Science and project experience in SQL, Power BI, DAX, and Python, skilled in data extraction, data cleaning, data validation, KPI development, and dashboard reporting. Analyzed sales, customer, and transaction datasets of up to 367K+ records, building SQL analytical datasets with CTEs, joins, and window functions and interactive Power BI dashboards. Strong foundation in data modelling, star schema design, exploratory data analysis, customer and sales analytics, and Agile/Scrum, with a focus on turning data into actionable business insights.',location:'Bangalore, India',avatarUrl:'img/profile.jpg',resumeUrl:'Girish_T_Resume.pdf'},
-texts:{stackTitle:'My Stack, From Data to Decisions',stackLede:'I work across the analytics workflow\u2014from querying raw data and validating its quality to modelling data and building business intelligence dashboards.',stackLearning:'Microsoft Fabric \u00b7 PySpark \u00b7 Data Engineering',workTitle:'Projects',contactTitle:'Let\u2019s talk data.',contactLede:'Computer Science graduate specialising in Data Science, based in Bangalore, India. Interested in entry-level Data Analyst and Business Intelligence opportunities.\n\nI enjoy using SQL, Python, and Power BI to turn complex datasets into clear, useful business insights.\n\nHave an opportunity or a data problem to discuss? Let\u2019s connect.'},
-hide:{stack:false,work:false},
-skills:[
-{name:'Bronze',sub:'Query \u0026 Extract \u2014 Get the data out of the source',color:'#B0763A',items:['SQL Server','MySQL','Joins','CTEs','Window Functions','Subqueries']},
-{name:'Silver',sub:'Clean \u0026 Transform \u2014 Make it accurate and usable',color:'#C4CAD6',items:['Python','Pandas','NumPy','Power Query','Data Cleaning','Exploratory Data Analysis']},
-{name:'Gold',sub:'Model \u0026 Visualise \u2014 Build the business intelligence layer',color:'#FF2A8A',items:['Power BI','DAX','Star Schema','Fact \u0026 Dimension Tables','KPI Dashboards','Drill-Down Analysis']}],
-projects:[
-{title:'E-commerce Revenue \u0026 Profitability Analytics',tools:'SQL \u00b7 Power BI \u00b7 DAX \u00b7 Data Modelling',big:158.8,pre:'',suf:'M',dec:1,cap:'net sales across 150K orders and 25,000 customers',
- businessProblem:'Understand how revenue, discounts, returns, products, and customer behaviour affect overall sales performance and profitability.',
- points:['Profiled and validated the source data using SQL.','Calculated gross sales, discounts, net sales, and returns.','Analysed monthly performance, product profitability, and customer behaviour.','Developed a multi-page Power BI dashboard for exploring business performance.'],
- questions:['Which products and categories generate the most revenue and profit?','How do discounts and returns affect profitability?','How does performance change month over month?','Which customers and sales executives contribute most to performance?'],
- kpis:[{kv:'\u20b9158.8M',kl:'Net Sales'},{kv:'23.39%',kl:'Profit Margin'},{kv:'0.57%',kl:'Return Rate'}],
- finding:'Grocery led net sales at \u20b919.5M. Profit margin held at 23.39% and returns stayed at 0.57%. About 49% of customers fall in the At Risk RFM segment.',
- images:[{src:'img/ecom1.jpg',alt:'Executive overview dashboard'},{src:'img/ecom2.jpg',alt:'Profitability and category dashboard'},{src:'img/ecom3.jpg',alt:'Customer and geography dashboard'}],
- github:'https://github.com/Girish1901/ecommerce-revenue-profitability-analytics',
- extraLinks:[{label:'View Full Case Study',url:'ecommerce.html',primary:true}],note:''},
-{title:'Customer Churn Analysis',tools:'SQL \u00b7 Power BI \u00b7 DAX \u00b7 Data Modelling',big:20.37,pre:'',suf:'%',dec:2,rose:true,ring:true,cap:'churn across 10,000 bank customers (2,037 exits)',
- businessProblem:'Understand which customer segments have higher churn rates and where a bank could investigate customer retention opportunities.',
- points:['Profiled customer data and checked for missing and invalid values.','Analysed churn by geography, activity status, age group, and product count.','Created DAX measures for customer counts and churn KPIs.','Built an interactive dashboard with filters and drill-down analysis.'],
- finding:'Overall churn rate: 20.37% across 10,000 customers. Germany recorded a higher churn rate (32.4%) than France and Spain (~16%). Customers holding three or four products showed particularly high churn rates.',
- businessValue:'The analysis helps identify customer segments that warrant further investigation and targeted retention strategies.',
- images:[{src:'img/churn1.jpg',alt:'Churn dashboard overview'},{src:'img/churn2.jpg',alt:'Churn rate by geography'},{src:'img/churn3.jpg',alt:'Churn by number of products'}],
- github:'',extraLinks:[{label:'View Full Case Study',url:'churn.html',primary:true}],note:'Published in Power BI Service'},
-{title:'Adidas Sales Analytics',tools:'Power BI \u00b7 DAX \u00b7 Data Visualisation',big:899.9,pre:'$',suf:'M',dec:1,cap:'total sales, with $332.1M profit at a 42.3% average margin',
- businessProblem:'Understand sales and profitability trends across time, states, regions, and retailers.',
- points:['Created KPI measures for sales, profit, units sold, average selling price, and margin.','Analysed monthly sales trends.','Compared performance across states and retailers.','Built a dashboard with date and region filters.'],
- finding:'July recorded the highest monthly sales ($95M) against a March low ($57M). West Gear was the leading retailer. Profit Margin = (Revenue \u2212 Operating Cost) \u00f7 Revenue.',
- businessValue:'The dashboard helps users explore sales performance and identify areas for further commercial investigation.',
- images:[{src:'img/adidas1.jpg',alt:'Adidas sales analytics dashboard'}],
- github:'https://github.com/Girish1901/adidas-sales-analytics-powerbi',caseStudyUrl:'',extraLinks:[],note:''},
-{title:'UPI Transaction Fraud Analysis',tools:'Python \u00b7 Pandas \u00b7 NumPy \u00b7 Matplotlib \u00b7 Seaborn',big:6.36,pre:'',suf:'M',dec:2,cap:'UPI transaction rows explored for fraud patterns',
- businessProblem:'Explore transaction patterns and identify transaction types and participants associated with higher observed fraud rates.',
- points:['Analysed approximately 6.36 million transaction records.','Created sender and receiver balance-related features.','Examined transaction counts and fraud rates by transaction type.','Ranked frequent senders and receivers by transaction count.','Used statistical summaries and visualisations to explore potentially risky patterns.'],
- finding:'Transfers showed the highest observed fraud rate at approximately 1.1%. Cash-outs at ~0.1%. Other transaction types were close to zero. Dataset: PaySim synthetic financial transaction data. This project uses exploratory data analysis \u2014 no prediction model was built.',
- businessValue:'The analysis provides an exploratory view of transaction patterns that could help guide further fraud investigation.',
- images:[{src:'img/upi1.jpg',alt:'Fraud rate by transaction type'},{src:'img/upi2.jpg',alt:'Transaction amount distribution'}],
- github:'https://github.com/Girish1901/UPI-Transaction-Fraud-Analysis-',caseStudyUrl:'',extraLinks:[],note:''},
-{title:'Cinema Analytics',tools:'Python \u00b7 Pandas \u00b7 Matplotlib \u00b7 Seaborn',big:871,pre:'',suf:'',dec:0,cap:'movies kept after cleaning 1,000 IMDb titles',
- businessProblem:'Explore how movie revenue, genre, and audience ratings vary across the available dataset.',
- points:['Cleaned a dataset of approximately 1,000 IMDb titles (source: IMDb via Kaggle).','Handled missing values and duplicate records.','Converted revenue values to INR using the chosen conversion assumptions.','Analysed revenue by year and genre.','Explored rating distributions and correlations.'],
- finding:'Cleaned dataset: 871 records. Engagement tiers based on IMDb rating bands: High (\u22657.5)\u2009=\u2009185 titles, Medium (5.5\u20137.4)\u2009=\u2009676, Low (<5.5)\u2009=\u200910. Revenue patterns varied across years and genres.',
- businessValue:'The analysis demonstrates data cleaning, exploratory analysis, and visualisation techniques.',
- images:[{src:'img/cin1.jpg',alt:'Average revenue by year'},{src:'img/cin2.jpg',alt:'Top 10 genres by average revenue'},{src:'img/cin3.jpg',alt:'Engagement tier counts'}],
- github:'https://github.com/Girish1901/Movie-Analytics',caseStudyUrl:'',extraLinks:[],note:''}],
-sections:[],
-contacts:[{label:'Email Me',url:'mailto:girish.t2004@gmail.com',primary:true},{label:'View Resume',url:'Girish_T_Resume.pdf'},{label:'LinkedIn',url:'https://www.linkedin.com/in/girish-t-417467283'},{label:'GitHub',url:'https://github.com/Girish1901'}]
-};
+const DEFAULT=window.PF_DEFAULT_CONTENT;
 
 let C=structuredClone(DEFAULT);
-try {
-  const cached = localStorage.getItem('portfolio_content');
-  if (cached) {
-    const parsed = JSON.parse(cached);
-    if (parsed && typeof parsed === 'object') {
-      C = merge(parsed);
-    }
-  }
-} catch(e) {}
 
-/* merge: API can override profile/texts/hide/sections/projects/skills/contacts. */
+/* Firestore overrides starter content while keeping legacy documents compatible. */
 const merge=j=>{
   if(!j||typeof j!=='object'||!Object.keys(j).length) return DEFAULT;
   return {
@@ -344,16 +282,26 @@ const merge=j=>{
     profile:{...DEFAULT.profile,...(j.profile||{})},
     texts:{...DEFAULT.texts,...(j.texts||{})},
     hide:{...DEFAULT.hide,...(j.hide||{})},
-    skills:(Array.isArray(j.skills)&&j.skills.length)?j.skills:DEFAULT.skills,
-    projects:(Array.isArray(j.projects)&&j.projects.length)?j.projects:DEFAULT.projects,
-    contacts:(Array.isArray(j.contacts)&&j.contacts.length)?j.contacts:DEFAULT.contacts,
-    sections:(Array.isArray(j.sections))?j.sections:DEFAULT.sections
+    navigation:Array.isArray(j.navigation)?j.navigation:DEFAULT.navigation,
+    skills:Array.isArray(j.skills)?j.skills:DEFAULT.skills,
+    projects:Array.isArray(j.projects)?j.projects.map(q=>{
+      const id=q.id||projectId(q.title),base=DEFAULT.projects.find(d=>d.id===id||d.title===q.title)||{};
+      return {...base,...q,id,
+        images:Array.isArray(q.images)?q.images:(base.images||[]),
+        kpis:Array.isArray(q.kpis)?q.kpis:(base.kpis||[]),
+        extraLinks:Array.isArray(q.extraLinks)?q.extraLinks:(base.extraLinks||[]),
+        caseStudySections:Array.isArray(q.caseStudySections)?q.caseStudySections:(base.caseStudySections||[])
+      };
+    }):DEFAULT.projects,
+    contacts:Array.isArray(j.contacts)?j.contacts:DEFAULT.contacts,
+    sections:Array.isArray(j.sections)?j.sections:DEFAULT.sections
   };
 };
 
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const safeUrl=u=>{if(!u||typeof u!=='string')return null;const s=u.trim();if(s.startsWith('javascript:'))return null;return s;};
-const safeImg=u=>{if(!u||typeof u!=='string')return '';const s=u.trim();if(s.startsWith('javascript:'))return '';return s;};
+const projectId=s=>String(s||'project').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
+const safeUrl=u=>{if(!u||typeof u!=='string')return null;const s=u.trim();if(/^(javascript|data|vbscript):/i.test(s))return null;return s;};
+const safeImg=u=>{const s=safeUrl(u);return s||'';};
 if(!window.anime)window.anime=o=>{const t=o.targets;if(t&&'v' in t){t.v=o.v;o.update&&o.update()}else if(t&&t.style&&o.strokeDashoffset!==undefined)t.style.strokeDashoffset=o.strokeDashoffset};
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;io.unobserve(en.target);const t=en.target;
   if(t.classList.contains('layer'))t.classList.add('in');
@@ -370,22 +318,48 @@ lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 function renderAll(){
   const p=C.profile,t=C.texts;
-  document.title=p.name+' \u2013 Data Analyst \u00b7 SQL, Power BI, Python';
+  document.title=p.seoTitle||((p.name||'Portfolio')+' · Portfolio');
+  const description=p.seoDescription||p.summary||'Portfolio and selected work';
+  document.querySelector('meta[name="description"]').content=description;
+  document.querySelector('meta[property="og:title"]').content=document.title;
+  document.querySelector('meta[property="og:description"]').content=description;
+  document.querySelector('meta[property="og:image"]').content=p.avatarUrl||'og.png';
   $('logo').textContent=p.name;
+  $('badgeName').textContent=p.name;
+  $('badgeMeta').textContent=' \u00b7 '+[p.availableFor,p.location].filter(Boolean).join(' \u00b7 ');
+  $('aboutStatus').textContent=p.availableFor||'';
   $('h1').replaceChildren(p.name,el('span','',p.headline));
   $('sum').textContent=p.summary;
+  $('aboutTitle').textContent=p.aboutTitle||'About Me';
+  $('aboutLead').textContent=p.aboutLead||'';
+  $('aboutBody').textContent=p.aboutBody||'';
+  $('aboutHighlights').replaceChildren();
+  (p.highlights||[]).forEach(h=>{const item=el('div','ah-item');item.append(el('span','ah-val',h.value||''),el('span','ah-lbl',h.label||''));$('aboutHighlights').append(item)});
+  $('heroProjects').textContent=t.heroProjectLabel||'Explore My Projects';
+  $('heroProjects').hidden=!!C.hide.work;
+  $('heroResume').textContent=t.heroResumeLabel||'View Resume';
   $('stT').textContent=t.stackTitle;$('stL').textContent=t.stackLede;
   $('wkT').textContent=t.workTitle;
   $('ctT').textContent=t.contactTitle;$('ctL').textContent=t.contactLede;
-  $('sig').textContent='\u00a9 2026 '+p.name+(p.location?' \u00b7 '+p.location:'');
-  $('stack').hidden=!!C.hide.stack;$('nS').hidden=!!C.hide.stack;
-  $('work').hidden=!!C.hide.work;$('nW').hidden=!!C.hide.work;
+  $('sig').textContent='\u00a9 '+new Date().getFullYear()+' '+p.name+(p.location?' \u00b7 '+p.location:'');
+  $('about').hidden=!!C.hide.about;
+  $('stack').hidden=!!C.hide.stack;
+  $('work').hidden=!!C.hide.work;
+  $('contact').hidden=!!C.hide.contact;
+  const nav=$('navLinks');nav.replaceChildren();
+  (C.navigation||[]).forEach(n=>{const u=safeUrl(n.url);if(!u)return;const li=el('li'),a=el('a','',n.label||'Link');a.href=u;if(/^https?:/i.test(u)){a.target='_blank';a.rel='noopener'}li.append(a);nav.append(li)});
 
   /* Dynamic Avatar / Profile Image from cloud or local fallback */
   const avatarUrl = p.avatarUrl || 'img/profile.jpg';
-  const pillAv = $('pillAvatar'); if (pillAv) { pillAv.src = avatarUrl; pillAv.onerror = () => { pillAv.src = 'img/profile.jpg'; }; }
-  const abAv = $('aboutAvatar'); if (abAv) { abAv.src = avatarUrl; abAv.onerror = () => { abAv.src = 'img/profile.jpg'; }; }
-  const hrResume = $('heroResume'); if (hrResume && p.resumeUrl) hrResume.href = p.resumeUrl;
+  const pillAv = $('pillAvatar'); if (pillAv) { pillAv.src = avatarUrl; pillAv.alt=p.name; pillAv.onerror = () => { if(pillAv.src.endsWith('profile.jpg'))return; pillAv.src = 'img/profile.jpg'; }; }
+  const abAv = $('aboutAvatar'); if (abAv) { abAv.src = avatarUrl; abAv.alt=p.name; abAv.onerror = () => { if(abAv.src.endsWith('profile.jpg'))return; abAv.src = 'img/profile.jpg'; }; }
+  const hrResume = $('heroResume'); if (hrResume) {hrResume.href=p.resumeUrl||'#';hrResume.hidden=!p.resumeUrl;}
+
+  const heroSkills=$('heroSkills');heroSkills.replaceChildren();
+  (p.focusSkills||[]).forEach(s=>heroSkills.append(el('span','',s)));
+  const stages=$('skillStages');stages.replaceChildren();
+  (C.skills||[]).slice(0,3).forEach(g=>stages.append(el('span','',g.name||'')));
+  if(stages.lastElementChild)stages.lastElementChild.classList.add('on');
 
   /* Skill layers */
   const lay=$('layers');lay.replaceChildren();
@@ -431,7 +405,7 @@ function renderAll(){
     /* Images */
     const imgs=(q.images||[]).filter(i=>safeImg(i.src)),sh=el('div','shots');let mb;
     imgs.forEach((g,i)=>{const b=el('button',i?'':'main'),im=new Image();im.src=g.src;im.alt=g.alt||'';im.loading='lazy';
-      im.onerror=()=>{try{const raw=g.src.split('?')[0];const fn=decodeURIComponent(raw).split('/').pop();if(fn&&!im.src.endsWith('/'+fn))im.src='img/'+fn}catch(e){}};
+      im.onerror=()=>{if(im.dataset.fallback)return;im.dataset.fallback='1';im.src='img/profile.jpg'};
       b.append(im);b.setAttribute('aria-label','Enlarge: '+(g.alt||q.title));
       b.onclick=()=>{cur=imgs.map(x=>[x.src,x.alt||'']);ci=i;show();lb.showModal()};if(i)sh.append(b);else mb=b});
     if(mb)R.append(mb);R.append(sh);
@@ -439,8 +413,10 @@ function renderAll(){
     const pb=el('div','proj-btns');
     const gh=safeUrl(q.github);
     if(gh){const l=el('a','','View Code on GitHub');l.href=gh;l.target='_blank';l.rel='noopener';pb.append(l)}
-    const extraLinks = (q.extraLinks && q.extraLinks.length) ? q.extraLinks : (q.caseStudyUrl ? [{label:'View Full Case Study', url:q.caseStudyUrl, primary:true}] : []);
-    extraLinks.forEach(lk=>{const u=safeUrl(lk.url);if(!u)return;const l=el('a',lk.primary?'p':'',lk.label);l.href=u;if(/^https?:/.test(u)){l.target='_blank';l.rel='noopener'}pb.append(l)});
+    let extraLinks = (q.extraLinks && q.extraLinks.length) ? q.extraLinks.slice() : (q.caseStudyUrl ? [{label:'View Full Case Study', url:q.caseStudyUrl, primary:true}] : []);
+    if(q.caseStudyEnabled===false)extraLinks=extraLinks.filter(x=>!/case study/i.test(x.label||''));
+    if(q.caseStudyEnabled!==false&&!extraLinks.some(x=>/case study/i.test(x.label||'')))extraLinks.push({label:q.caseStudyLabel||'View Case Study',url:'case-study.html?id='+encodeURIComponent(q.id||projectId(q.title)),primary:true});
+    extraLinks.forEach(lk=>{const u=safeUrl(lk.url);if(!u)return;const label=/case study/i.test(lk.label||'')?(q.caseStudyLabel||lk.label):lk.label;const l=el('a',lk.primary?'p':'',label);l.href=u;if(/^https?:/i.test(u)){l.target='_blank';l.rel='noopener'}pb.append(l)});
     if(pb.children.length)R.append(pb);
     if(q.note)R.append(el('p','cap-note',q.note));
     a.append(L,R);pj.append(a);io.observe(a);
@@ -448,7 +424,7 @@ function renderAll(){
 
   /* Extra sections */
   const ex=$('extra');ex.replaceChildren();
-  C.sections.forEach(s=>{const sec=el('section','x'),w=el('div','wrap');w.append(el('h2','',s.title),el('p','lede',s.body));sec.append(w);ex.append(sec)});
+  C.sections.forEach((s,i)=>{const sec=el('section','x'),w=el('div','wrap');sec.id=s.id||'custom-'+(i+1);if(s.title)w.append(el('h2','',s.title));if(s.body)w.append(el('p','lede',s.body));if(s.image){const im=el('img','custom-section-image');im.src=s.image;im.alt=s.imageAlt||s.title||'';im.loading='lazy';w.append(im)}if(s.items&&s.items.length){const ul=el('ul');s.items.forEach(x=>ul.append(el('li','',x)));w.append(ul)}if(s.links&&s.links.length){const row=el('div','links');s.links.forEach(x=>{const u=safeUrl(x.url);if(!u)return;const a=el('a','btn'+(x.primary?' p':''),x.label||'Open link');a.href=u;if(/^https?:/i.test(u)){a.target='_blank';a.rel='noopener'}row.append(a)});w.append(row)}sec.append(w);ex.append(sec)});
 
   /* Contact links */
   const lk=$('links');lk.replaceChildren();
@@ -460,49 +436,43 @@ function renderAll(){
 }
 renderAll();
 
-/* Admin panel — window.PF fully active */
+/* Admin panel â€” window.PF fully active */
+let signalContentReady;
+const contentReady=new Promise(resolve=>{signalContentReady=resolve});
 window.PF={get:()=>C,set:c=>{
   C=c;
-  try{localStorage.setItem('portfolio_content',JSON.stringify(c))}catch(e){}
   renderAll();
-}};
+},ready:()=>contentReady};
 
-/* Private entry: five quick clicks on the footer or copyright line */
-let ck=[];
-function triggerAdmin(){
-  const n=Date.now();ck=ck.filter(t=>n-t<2500);ck.push(n);
-  if(ck.length>=5){ck=[];
-    if(window.PFAdmin)return PFAdmin.open();
-    const s=document.createElement('script');s.src='admin.js';s.onload=()=>PFAdmin.open();document.head.append(s);
-  }
-}
-const sig=$('sig');if(sig)sig.onclick=triggerAdmin;
-const foot=document.querySelector('footer');if(foot)foot.onclick=triggerAdmin;
+/* The editor itself is static JS; Firebase Auth protects every write. */
+$('adminToggle').onclick=()=>{
+  if(window.PFAdmin)return PFAdmin.open();
+  const s=document.createElement('script');s.src='admin.js';s.onload=()=>PFAdmin.open();document.head.append(s);
+};
 
-/* Firebase Realtime Cloud Content Integration */
+/* Public content is read live from Firestore; there is no app server or API fallback. */
+let contentListenerStarted=false;
 function initFirebaseContent() {
+  if (contentListenerStarted) return;
   if (window.FB && window.FB.listenContent) {
+    contentListenerStarted=true;
     window.FB.listenContent((cloudData) => {
-      if (cloudData && Object.keys(cloudData).length > 0) {
-        const m = merge(cloudData);
-        if (JSON.stringify(m) !== JSON.stringify(C)) {
-          C = m;
-          try{localStorage.setItem('portfolio_content',JSON.stringify(C))}catch(e){}
-          renderAll();
-        }
-      }
+      C=cloudData&&Object.keys(cloudData).length?merge(cloudData):structuredClone(DEFAULT);
+      renderAll();
+      signalContentReady();
+      pulse.className='ok';
+      pulse.lastChild.textContent=cloudData&&Object.keys(cloudData).length?'Live content from Firebase':'Starter content · sign in to publish';
+    }, err => {
+      signalContentReady();
+      pulse.className='bad';
+      pulse.lastChild.textContent='Firebase unavailable · '+(err.code||'check Firebase settings');
+      console.error(err);
     });
   } else {
-    // Retry once module loads
     setTimeout(initFirebaseContent, 300);
   }
 }
 initFirebaseContent();
-
-/* Fallback server /api/content fetch (if running via express/node) */
-fetch('/api/content',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
-  if(j&&Object.keys(j).length>0){const m=merge(j);if(JSON.stringify(m)!==JSON.stringify(C)){C=m;try{localStorage.setItem('portfolio_content',JSON.stringify(C))}catch(e){};renderAll()}}
-}).catch(()=>{});
 </script>
 <script type="module" src="firebase-config.js"></script>
 </body>

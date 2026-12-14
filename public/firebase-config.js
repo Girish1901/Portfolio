@@ -4,7 +4,6 @@ import {
   getFirestore,
   doc,
   setDoc,
-  getDoc,
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {
@@ -31,7 +30,7 @@ const defaultFirebaseConfig = {
   measurementId: "G-LW07F18MYC"
 };
 
-// Use injected config if valid apiKey is present, otherwise use default config
+// Browser-safe Firebase web config; no server-side secrets are required.
 const cfg = (window.__firebaseConfig && window.__firebaseConfig.apiKey && !window.__firebaseConfig.apiKey.includes('REPLACE'))
   ? window.__firebaseConfig
   : defaultFirebaseConfig;
@@ -57,8 +56,11 @@ window.FB = {
   storage,
 
   // Real-time listener for content
-  listenContent: (callback) => {
-    if (!CONTENT_DOC) return () => {};
+  listenContent: (callback, onError = () => {}) => {
+    if (!CONTENT_DOC) {
+      onError(new Error("Firestore did not initialize. Check the Firebase web config."));
+      return () => {};
+    }
     try {
       return onSnapshot(CONTENT_DOC, (snap) => {
         if (snap && snap.exists()) {
@@ -67,10 +69,12 @@ window.FB = {
           callback(null);
         }
       }, (err) => {
-        console.warn("Firestore snapshot notice (check security rules):", err.message);
+        console.error("Firestore content listener failed:", err);
+        onError(err);
       });
     } catch(err) {
       console.warn("listenContent error:", err);
+      onError(err);
       return () => {};
     }
   },
@@ -78,8 +82,9 @@ window.FB = {
   // Save content to Firestore
   saveContent: async (data) => {
     if (!CONTENT_DOC) throw new Error("Firestore not initialized");
+    if (!auth || !auth.currentUser) throw new Error("Sign in to Firebase before saving.");
     const payload = JSON.parse(JSON.stringify(data));
-    await setDoc(CONTENT_DOC, payload, { merge: true });
+    await setDoc(CONTENT_DOC, payload);
     return true;
   },
 
@@ -105,8 +110,11 @@ window.FB = {
   // Storage upload helper with fallback support
   uploadFile: async (fileOrBlob, pathPrefix = "uploads", customName = null) => {
     if (!storage) throw new Error("Firebase Storage not initialized");
+    if (!auth || !auth.currentUser) throw new Error("Sign in to Firebase before uploading files.");
+    if (!fileOrBlob || !fileOrBlob.size) throw new Error("Choose a file to upload.");
+    if (fileOrBlob.size > 15 * 1024 * 1024) throw new Error("Files must be smaller than 15 MB.");
     const rawName = customName || fileOrBlob.name || ("file_" + Date.now());
-    const cleanName = rawName.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const cleanName = `${Date.now()}_${rawName.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
     const fileRef = ref(storage, `${pathPrefix}/${cleanName}`);
     const snapshot = await uploadBytes(fileRef, fileOrBlob);
     const downloadURL = await getDownloadURL(snapshot.ref);
