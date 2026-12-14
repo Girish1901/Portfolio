@@ -17,7 +17,7 @@ The entry point is public/index.html. Cloudflare Pages deploys later commits aut
 The Firebase web app configuration is in public/firebase-config.js. Firebase web API keys are public identifiers; Firebase Authentication and Security Rules protect writes.
 
 1. In Firebase Console, enable Email/Password under Authentication and create the portfolio owner's account.
-2. Create or select the portfolio Firestore database and enable Cloud Storage.
+2. Create or select the portfolio Firestore database and provision a Cloud Storage bucket. Firebase Storage currently requires the project to use the Blaze plan. In Firebase Console → Storage → Files, copy the bucket name shown there and make sure it exactly matches `storageBucket` in `public/firebase-config.js`. New buckets use `PROJECT_ID.firebasestorage.app`; older buckets may use `PROJECT_ID.appspot.com`. See [Firebase Storage setup](https://firebase.google.com/docs/storage/web/start) and [Storage billing requirements](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024).
 3. Add the Cloudflare Pages hostname (and any custom domain) to Firebase Authentication's authorized domains.
 4. Publish firestore.rules and storage.rules. They currently allow writes only for girish.t2004@gmail.com, the email shown in the portfolio. If the Firebase admin account uses another email, replace that email in both rules before publishing.
 5. Deploy the rules with the Firebase CLI: firebase deploy --only firestore:rules,storage. This is a Firebase configuration step; the website itself remains static.

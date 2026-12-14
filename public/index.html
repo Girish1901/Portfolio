@@ -71,6 +71,19 @@ h1 span{display:block;font-size:.75em;color:transparent;-webkit-text-stroke:1.85
 .ah-item{padding:.85rem 1.25rem;border:1px solid var(--line);background:var(--panel);border-radius:14px;min-width:130px}
 .ah-val{display:block;font-family:var(--d);font-size:1.45rem;font-weight:800;color:var(--cer-t);letter-spacing:-.03em}
 .ah-lbl{display:block;font-size:.78rem;color:var(--mute);margin-top:.25rem}
+.resume-section{border-top:1px solid var(--line)}
+.resume-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:3rem;margin-top:2rem}
+.resume-grid.single{grid-template-columns:1fr}
+.resume-group h3{font-size:1.35rem;margin:0 0 .8rem}
+.resume-entry{padding:1.25rem 0;border-top:1px solid var(--line)}
+.resume-entry:first-child{border-top:0}
+.resume-entry h4{font:700 1.12rem/1.25 var(--d);margin:0 0 .25rem}
+.resume-org,.resume-period,.resume-copy,.resume-entry li{color:var(--mute);line-height:1.65}
+.resume-org{margin:.15rem 0}.resume-period{font-size:.85rem;color:var(--cer-t)}
+.resume-copy{white-space:pre-line;margin:.55rem 0}
+.resume-entry ul{padding-left:1.15rem;margin:.5rem 0}
+.resume-entry li{margin:.25rem 0}
+.resume-link{display:inline-block;color:var(--cer-t);margin-top:.35rem}
 
 /* Hero Visual Card (Bronze / Silver / Gold animation) */
 .viz{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:1.6rem}
@@ -137,6 +150,7 @@ footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 @media(max-width:860px){
   .hero .wrap{grid-template-columns:minmax(0,1fr);gap:2rem}
   .about-grid{grid-template-columns:1fr;gap:2.2rem}
+  .resume-grid{grid-template-columns:1fr;gap:1.2rem}
   .about-photo-wrap{max-width:260px;margin:0 auto}
   .proj,.layer{grid-template-columns:minmax(0,1fr)}
   .proj{gap:1.5rem}.layer{gap:1.2rem;padding:1.4rem}
@@ -231,6 +245,18 @@ footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
   </div>
 </div></section>
 
+<section id="experience" class="resume-section" hidden><div class="wrap">
+  <h2 id="resumeTitle">Experience &amp; Education</h2>
+  <p class="lede" id="resumeSummary" hidden></p>
+  <div class="resume-grid" id="resumeGrid">
+    <div class="resume-group" id="experienceGroup"><h3>Experience</h3><div id="experienceList"></div></div>
+    <div>
+      <div class="resume-group" id="educationGroup"><h3>Education</h3><div id="educationList"></div></div>
+      <div class="resume-group" id="certificationGroup"><h3>Certifications</h3><div id="certificationList"></div></div>
+    </div>
+  </div>
+</div></section>
+
 <section id="stack"><div class="wrap"><h2 id="stT"></h2><p class="lede" id="stL"></p><div class="layers" id="layers"></div><div id="currLearn"></div></div></section>
 <section id="work"><div class="wrap"><h2 id="wkT"></h2><div id="projects"></div></div></section>
 <div id="extra"></div>
@@ -280,6 +306,11 @@ const merge=j=>{
     ...DEFAULT,
     ...j,
     profile:{...DEFAULT.profile,...(j.profile||{})},
+    resume:{...DEFAULT.resume,...(j.resume||{}),
+      education:Array.isArray(j.resume&&j.resume.education)?j.resume.education:DEFAULT.resume.education,
+      certifications:Array.isArray(j.resume&&j.resume.certifications)?j.resume.certifications:DEFAULT.resume.certifications
+    },
+    experience:Array.isArray(j.experience)?j.experience:DEFAULT.experience,
     texts:{...DEFAULT.texts,...(j.texts||{})},
     hide:{...DEFAULT.hide,...(j.hide||{})},
     navigation:Array.isArray(j.navigation)?j.navigation:DEFAULT.navigation,
@@ -335,6 +366,45 @@ function renderAll(){
   $('aboutBody').textContent=p.aboutBody||'';
   $('aboutHighlights').replaceChildren();
   (p.highlights||[]).forEach(h=>{const item=el('div','ah-item');item.append(el('span','ah-val',h.value||''),el('span','ah-lbl',h.label||''));$('aboutHighlights').append(item)});
+  const resume=C.resume||DEFAULT.resume,experience=Array.isArray(C.experience)?C.experience:[];
+  const education=Array.isArray(resume.education)?resume.education:[],certifications=Array.isArray(resume.certifications)?resume.certifications:[];
+  const hasResumeContent=!!(String(resume.summary||'').trim()||experience.length||education.length||certifications.length);
+  $('experience').hidden=!!C.hide.experience||!hasResumeContent;
+  $('resumeTitle').textContent=resume.title||'Experience & Education';
+  $('resumeSummary').textContent=resume.summary||'';$('resumeSummary').hidden=!String(resume.summary||'').trim();
+  const experienceGroup=$('experienceGroup'),experienceList=$('experienceList');
+  experienceGroup.hidden=!experience.length;experienceList.replaceChildren();
+  experience.forEach(item=>{
+    const card=el('article','resume-entry'),meta=el('div'),details=el('div');
+    const period=[item.startDate,item.current?'Present':item.endDate].filter(Boolean).join(' — ');
+    if(period)meta.append(el('div','resume-period',period));
+    meta.append(el('h4','',item.role||'Role'));
+    const org=[item.company,item.location].filter(Boolean).join(' · ');if(org)details.append(el('p','resume-org',org));
+    if(item.summary)details.append(el('p','resume-copy',item.summary));
+    if(Array.isArray(item.highlights)&&item.highlights.length){const ul=el('ul');item.highlights.forEach(point=>ul.append(el('li','',point)));details.append(ul)}
+    const url=safeUrl(item.url);if(url){const link=el('a','resume-link','Related link');link.href=url;if(/^https?:/i.test(url)){link.target='_blank';link.rel='noopener'}details.append(link)}
+    card.append(meta,details);experienceList.append(card);
+  });
+  const educationGroup=$('educationGroup'),educationList=$('educationList');
+  educationGroup.hidden=!education.length;educationList.replaceChildren();
+  education.forEach(item=>{
+    const card=el('article','resume-entry'),dates=[item.startDate,item.endDate].filter(Boolean).join(' — ');
+    if(dates)card.append(el('div','resume-period',dates));
+    card.append(el('h4','',item.qualification||'Education'));
+    const school=[item.institution,item.location].filter(Boolean).join(' · ');if(school)card.append(el('p','resume-org',school));
+    if(item.details)card.append(el('p','resume-copy',item.details));
+    educationList.append(card);
+  });
+  const certificationGroup=$('certificationGroup'),certificationList=$('certificationList');
+  certificationGroup.hidden=!certifications.length;certificationList.replaceChildren();
+  certifications.forEach(item=>{
+    const card=el('article','resume-entry');
+    card.append(el('h4','',item.name||'Certification'));
+    const issuer=[item.issuer,item.date].filter(Boolean).join(' · ');if(issuer)card.append(el('p','resume-org',issuer));
+    const url=safeUrl(item.url);if(url){const link=el('a','resume-link','View credential');link.href=url;if(/^https?:/i.test(url)){link.target='_blank';link.rel='noopener'}card.append(link)}
+    certificationList.append(card);
+  });
+  $('resumeGrid').classList.toggle('single',!experience.length||(!education.length&&!certifications.length));
   $('heroProjects').textContent=t.heroProjectLabel||'Explore My Projects';
   $('heroProjects').hidden=!!C.hide.work;
   $('heroResume').textContent=t.heroResumeLabel||'View Resume';

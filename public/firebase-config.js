@@ -115,8 +115,12 @@ window.FB = {
     if (fileOrBlob.size > 15 * 1024 * 1024) throw new Error("Files must be smaller than 15 MB.");
     const rawName = customName || fileOrBlob.name || ("file_" + Date.now());
     const cleanName = `${Date.now()}_${rawName.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const extension = rawName.split(".").pop().toLowerCase();
+    const inferredTypes = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" };
+    const contentType = extension === "pdf" ? "application/pdf" : (fileOrBlob.type || inferredTypes[extension]);
+    if (!contentType) throw new Error("Could not determine the file type. Choose a PDF, JPEG, PNG, WebP, or GIF.");
     const fileRef = ref(storage, `${pathPrefix}/${cleanName}`);
-    const snapshot = await uploadBytes(fileRef, fileOrBlob);
+    const snapshot = await uploadBytes(fileRef, fileOrBlob, { contentType });
     const downloadURL = await getDownloadURL(snapshot.ref);
     return downloadURL;
   }

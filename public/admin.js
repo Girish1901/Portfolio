@@ -1,4 +1,4 @@
-﻿// Private editor with dedicated single-project management, live image previews, multi-layer auto-saving, and Firebase integration.
+// Private editor with dedicated single-project management, live image previews, multi-layer auto-saving, and Firebase integration.
 (() => {
 const $ = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
@@ -110,12 +110,32 @@ function fileUploader(parent,label,onUploaded,prefix='images',accept='image/*') 
       await onUploaded(url);
       await saveAll();
       if(msg)msg.textContent='Uploaded and saved to Firebase: '+file.name;
-    }catch(err){console.error(err);if(msg)msg.textContent='Upload failed: '+err.message;alert('Upload failed: '+err.message)}
+    }catch(err){
+      console.error('Firebase Storage upload failed:',err);
+      const code=err?.code||'storage/error';
+      const raw=err?.customData?.serverResponse||err?.serverResponse||'';
+      let detail='';
+      if(typeof raw==='string'&&raw){try{const parsed=JSON.parse(raw);detail=parsed?.error?.message||parsed?.message||raw}catch{detail=raw}}
+      else if(raw&&typeof raw==='object')detail=raw?.error?.message||raw?.message||JSON.stringify(raw);
+      const hints={
+        'storage/unauthenticated':'Sign in to the Firebase owner account and try again.',
+        'storage/unauthorized':'Firebase Storage rules denied this upload. Publish storage.rules and confirm the signed-in email is allowed.',
+        'storage/bucket-not-found':'The configured Firebase Storage bucket was not found. Check the bucket name in Firebase Console → Storage.',
+        'storage/project-not-found':'Firebase Storage is not enabled for this Firebase project.',
+        'storage/quota-exceeded':'Firebase Storage quota or billing is blocking this upload. Check the project plan and Storage usage.',
+        'storage/unknown':'Firebase Storage returned an unknown server error. Check the bucket, project billing, and published Storage rules.'
+      };
+      let message=[hints[code]||err?.message||'Upload failed.',`Code: ${code}`,detail&&`Server response: ${detail}`].filter(Boolean).join('\n');
+      const bucket=window.FB?.storage?.app?.options?.storageBucket;
+      if(bucket)message+=`\nConfigured bucket: ${bucket}`;
+      if(msg)msg.textContent='Upload failed: '+message.replace(/\n/g,' · ');
+      alert('Upload failed:\n'+message);
+    }
     finally{box.style.opacity='1';inp.value=''}
   };
   box.append(inp);parent.append(box);
 }
-function list(parent, arr, make, draw, addLabel) {
+function list(parent, arr, make, draw, addLabel, onAdd = () => {}) {
   arr.forEach((it, i) => {
     const c = $('div', 'card'); draw(c, it, i);
     const r = $('div', 'row');
@@ -124,7 +144,7 @@ function list(parent, arr, make, draw, addLabel) {
     });
     c.append(r); parent.append(c);
   });
-  const a = $('button', 'add', '+ ' + addLabel); a.onclick = () => { arr.push(make()); live(); draw_(); }; parent.append(a);
+  const a = $('button', 'add', '+ ' + addLabel); a.onclick = () => { arr.push(make()); onAdd(); live(); draw_(); }; parent.append(a);
 }
 
 // Firestore is the source of truth. No local disk or browser-only save path exists.
@@ -143,6 +163,11 @@ async function saveAll(silent=false){
     if(msg)msg.textContent='Firebase save failed: '+err.message;
     throw err;
   }
+}
+function ensureResumeNavigation(){
+  if(!Array.isArray(W.navigation))W.navigation=[];
+  if(!W.navigation.some(n=>n.url==='#experience'))W.navigation.splice(Math.max(0,W.navigation.length-1),0,{label:'Experience & Resume',url:'#experience'});
+  if(W.hide)W.hide.experience=false;
 }
 const TABS = {
   Projects(b) {
@@ -426,7 +451,7 @@ const TABS = {
     field(b,'Projects heading',t,'workTitle');
     field(b,'Contact heading',t,'contactTitle');
     field(b,'Contact introduction',t,'contactLede',{area:1,rows:5});
-    [['Hide About section','about'],['Hide Skills section','stack'],['Hide Projects section','work'],['Hide Contact section','contact']].forEach(([label,key])=>field(b,label,W.hide,key,{check:1}));
+    [['Hide About section','about'],['Hide Skills section','stack'],['Hide Projects section','work'],['Hide Experience & Resume section','experience'],['Hide Contact section','contact']].forEach(([label,key])=>field(b,label,W.hide,key,{check:1}));
     b.append($('b','','Navigation links'));
     if(!Array.isArray(W.navigation))W.navigation=[];
     list(b,W.navigation,()=>({label:'New link',url:'#contact'}),(c,n)=>{field(c,'Link label',n,'label');field(c,'Link URL or section target',n,'url')},'Add navigation link');
@@ -441,17 +466,58 @@ const TABS = {
       list(c,s.links,()=>({label:'Link',url:'https://',primary:false}),(r,l)=>{field(r,'Label',l,'label');field(r,'URL',l,'url');field(r,'Highlight',l,'primary',{check:1})},'Add section link');
     },'Add custom section');
   },
+  Experience(b) {
+    if(!Array.isArray(W.experience))W.experience=[];
+    list(b,W.experience,()=>({role:'',company:'',location:'',startDate:'',endDate:'',current:false,summary:'',highlights:[],url:''}),(c,e)=>{
+      field(c,'Role / job title',e,'role');
+      field(c,'Company or organization',e,'company');
+      field(c,'Location',e,'location');
+      field(c,'Start date',e,'startDate');
+      field(c,'End date',e,'endDate');
+      field(c,'Currently in this role',e,'current',{check:1});
+      field(c,'Description',e,'summary',{area:1,rows:4});
+      field(c,'Highlights (one per line)',e,'highlights',lines('highlights'));
+      field(c,'Related link (optional)',e,'url');
+    },'Add experience',ensureResumeNavigation);
+    if(!W.experience.length)b.append($('p','','Add roles here to publish an Experience section on the portfolio.'));
+  },
+  Resume(b) {
+    if(!W.resume||typeof W.resume!=='object')W.resume={title:'Experience & Education',summary:'',education:[],certifications:[]};
+    const r=W.resume;
+    field(b,'Resume section title',r,'title');
+    field(b,'Resume introduction',r,'summary',{area:1,rows:4});
+    if(!Array.isArray(r.education))r.education=[];
+    b.append($('b','','Education'));
+    list(b,r.education,()=>({qualification:'',institution:'',location:'',startDate:'',endDate:'',details:''}),(c,e)=>{
+      field(c,'Degree / qualification',e,'qualification');
+      field(c,'School / institution',e,'institution');
+      field(c,'Location',e,'location');
+      field(c,'Start date',e,'startDate');
+      field(c,'End date',e,'endDate');
+      field(c,'Details',e,'details',{area:1,rows:3});
+    },'Add education',ensureResumeNavigation);
+    if(!Array.isArray(r.certifications))r.certifications=[];
+    b.append($('b','','Certifications'));
+    list(b,r.certifications,()=>({name:'',issuer:'',date:'',url:''}),(c,x)=>{
+      field(c,'Certification',x,'name');
+      field(c,'Issuer',x,'issuer');
+      field(c,'Date',x,'date');
+      field(c,'Credential URL (optional)',x,'url');
+    },'Add certification',ensureResumeNavigation);
+    field(b,'Resume PDF URL',W.profile,'resumeUrl');
+    fileUploader(b,'Upload resume PDF',url=>{
+      W.profile.resumeUrl=url;
+      if(!Array.isArray(W.contacts))W.contacts=[];
+      let resumeLink=W.contacts.find(c=>/resume/i.test(c.label||''));
+      if(!resumeLink){resumeLink={label:'View Resume',primary:false};W.contacts.push(resumeLink)}
+      resumeLink.url=url;
+    },'documents','.pdf,application/pdf');
+  },
   Contact(b) {
     if(!Array.isArray(W.contacts))W.contacts=[];
     list(b,W.contacts,()=>({label:'New Link',url:'https://',primary:false}),(c,k)=>{
       field(c,'Button text',k,'label');field(c,'Link URL (https, mailto, tel)',k,'url');field(c,'Highlight link',k,'primary',{check:1});
     },'Add contact link');
-    fileUploader(b,'Upload resume PDF',url=>{
-      W.profile.resumeUrl=url;
-      let resume=W.contacts.find(c=>/resume/i.test(c.label||''));
-      if(!resume){resume={label:'View Resume',primary:false};W.contacts.push(resume)}
-      resume.url=url;
-    },'documents','.pdf,application/pdf');
   }
 };
 
