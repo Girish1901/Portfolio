@@ -2,15 +2,19 @@
 
 The portfolio is a static HTML, CSS, and browser JavaScript site. Cloudflare serves the files from the public folder; Firebase Authentication, Firestore, and Storage provide admin sign-in, live content, and file uploads. The site does not need an Express server, Node runtime, or API routes.
 
-## Cloudflare Pages
+## Cloudflare Workers (Static Assets)
 
-Create a Pages project from this repository and set:
+This is a static HTML, CSS, and browser JavaScript site. `wrangler.jsonc` serves the `public/` directory as Worker Static Assets; the site does not require a Node server or a build step. The configured Worker name is `girishportfolio` and must match the Cloudflare Worker being deployed.
 
-- Production branch: main
-- Build command: exit 0
-- Build output directory: public
+For Workers Builds, connect this GitHub repository to the Worker and set:
 
-The entry point is public/index.html. Cloudflare Pages deploys later commits automatically.
+- Production branch: `main`
+- Root directory: `/`
+- Build command: leave blank
+- Deploy command: `npx wrangler deploy`
+- Preview command: `npx wrangler preview`
+
+Enable the `workers.dev` route under the Worker’s Domains & Routes settings. Once the Git connection is active, pushes to `main` deploy the contents of `public/`.
 
 ## Firebase setup
 
