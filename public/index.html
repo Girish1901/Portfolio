@@ -140,8 +140,8 @@ dialog button{background:var(--panel);color:var(--text);border:1px solid var(--l
 #ctL{white-space:pre-line}
 .links{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:2rem}
 footer{border-top:1px solid var(--line);padding:1.6rem 0;color:var(--mute);font-size:.9rem}
-footer .wrap{display:flex;align-items:center;justify-content:flex-start;gap:1rem}
-#adminToggle{display:none!important}
+footer .wrap{display:flex;align-items:center;justify-content:flex-start;gap:.25rem}
+#adminToggle{appearance:none;display:inline-block;border:0;background:transparent;color:inherit;padding:0;margin:0;font:inherit;line-height:inherit;text-align:left;cursor:default}
 .custom-section-image{display:block;max-width:min(100%,900px);max-height:560px;object-fit:cover;border-radius:16px;border:1px solid var(--line);margin-top:1rem}
 @media(min-width:1440px){
   .wrap{max-width:1360px}
@@ -294,7 +294,7 @@ footer .wrap{display:flex;align-items:center;justify-content:flex-start;gap:1rem
 <section class="contact" id="contact"><div class="wrap"><h2 id="ctT"></h2><p class="lede" id="ctL"></p><div class="links" id="links"></div></div></section>
 
 <dialog id="lb" aria-label="Dashboard preview"><div class="bar"><button class="pv">Previous</button><span class="t"></span><button class="nx">Next</button><button class="cl">Close</button></div><img alt=""></dialog>
-<footer><div class="wrap"><span id="sig"></span><button type="button" id="adminToggle" aria-label="Open portfolio editor" tabindex="-1" aria-hidden="true">Edit portfolio</button></div></footer>
+<footer><div class="wrap"><button type="button" id="adminToggle" aria-label="Open portfolio editor">©</button><span id="sig"></span></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -546,7 +546,7 @@ function renderAll(){
   $('stT').textContent=t.stackTitle;$('stL').textContent=t.stackLede;
   $('wkT').textContent=t.workTitle;
   $('ctT').textContent=t.contactTitle;$('ctL').textContent=t.contactLede;
-  $('sig').textContent='\u00a9 '+new Date().getFullYear()+' '+p.name+(p.location?' \u00b7 '+p.location:'');
+  $('sig').textContent=new Date().getFullYear()+' '+p.name+(p.location?' \u00b7 '+p.location:'');
   $('about').hidden=!!C.hide.about;
   $('stack').hidden=!!C.hide.stack;
   $('work').hidden=!!C.hide.work;
